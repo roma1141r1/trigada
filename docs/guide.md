@@ -1,47 +1,51 @@
-# Работа с «Тригадой»
+**English** · [Русский](guide.ru.md)
 
-## Первый запуск
+# Using Trigada
 
-1. Включите Bluetooth и разрешите доступ к устройствам поблизости. Для сигналов смены разрешите уведомления и точные будильники.
-2. На одном телефоне выберите «Создать бригаду». Администратор задаёт отдельные личный пароль и пароль бригады. Каждый пароль должен содержать не менее восьми символов.
-3. Новый сотрудник выбирает «Вступить в бригаду» и передаёт заявку администратору. В профиле администратора откройте «Новый сотрудник по заявке», проверьте ФИО, логин и код. Подтвердите заявку паролем бригады и передайте ответ сотруднику. Сверьте ID бригады.
-4. В профиле укажите табельный номер. Поле необязательное, до 20 цифр с сохранением начальных нулей.
-5. Укажите начало вахты. Проверьте даты на обоих телефонах.
+## First launch
 
-## Общий журнал
+Choose **System default**, **Русский** or **English**. System default uses Russian on Russian-language phones and English elsewhere. Change this later under **Settings → Language**. Dictation follows the selected language.
 
-Создайте работу кнопкой «+ Работа» или голосом. По умолчанию выбран автор. Добавить участников можно при создании или редактировании. На втором телефоне после обмена проверьте название, время и состав участников. Поставьте совместную работу на паузу со второго телефона, дождитесь обмена и возобновите на первом. Сравните итоговое время.
+1. Turn on Bluetooth and grant Nearby devices access. Allow notifications and exact alarms for shift alerts.
+2. Select **Create crew** on one phone. The administrator sets separate personal and crew passwords of at least eight characters each.
+3. A new member selects **Join crew** and sends the generated request to the administrator. In the administrator profile, select **Add by request**. Check the name, login and code. Confirm with the crew password, return the response and compare crew IDs.
+4. Optionally enter your employee ID in Profile. Up to 20 digits are supported, including leading zeros.
+5. Set the first working day of your rotation. Check dates on both phones.
 
-Каждый участник видит журнал бригады. Пересылка возможна через коллег. Если обмен остановился, проверьте разрешения, включение Bluetooth, режим вахты и ограничения фоновой работы Android.
+## Shared log
 
-## Расписание
+Use **+ Job** or dictate a title. The creator is selected by default. Add participants when creating or editing a job. After sync, compare the title, time and participants on the second phone. Pause the shared job there, wait for sync and resume on the first phone. Compare elapsed times.
 
-| Местное время | Событие |
+All members can see the crew log. Updates can travel through other phones. If sync stops, check permissions, Bluetooth, the rotation schedule and Android background restrictions.
+
+## Daily schedule
+
+| Local time | Event |
 | --- | --- |
-| 08:00–18:00 | Рабочий день |
-| 10:00–10:30 | Кофе |
-| 12:00–13:30 | Обед |
-| 15:00–15:30 | Кофе |
-| 17:00–17:30 | Кофе |
+| 08:00–18:00 | Shift |
+| 10:00–10:30 | Coffee |
+| 12:00–13:30 | Lunch |
+| 15:00–15:30 | Coffee |
+| 17:00–17:30 | Coffee |
 
-Расписание влияет на расчёт времени. Таймер на ручной паузе нужно возобновить вручную. Для работы во время перерыва подтвердите продолжение. Во время кофе можно запланировать старт после перерыва. В рабочее время после пяти минут без выбора занятия включается планирование.
+The schedule affects elapsed time. Resume manually paused timers yourself. During a coffee break you can confirm work or schedule a start after the break. During work hours, five minutes of inactivity without a selection starts a work planning entry.
 
-На вахте у администратора обмен работает круглосуточно. У сотрудников он работает в течение дня, включая перерывы, и при ночной работе. На межвахте фоновый обмен выключен. После принудительной остановки Android может потребоваться ручной запуск.
+On rotation, the administrator syncs around the clock. Members sync during the shift, including breaks, and while working at night. Background sync stops between rotations. Reopen the app after an Android force stop.
 
-## Google Диск
+## Google Drive
 
-В профиле откройте «Google Диск», выберите личный аккаунт и подтвердите доступ. Приложение проверяет изменения примерно раз в 15 минут в часы обмена. Пункт «Синхронизировать сейчас» запускает ручную проверку. Сведения о данных и ключах приведены в [описании безопасности](../SECURITY.md).
+Open **Profile → Google Drive sync**, select a personal account and grant access. Trigada checks for updates roughly every 15 minutes during sync hours. Use **Sync now** for an immediate check. See [Security](../SECURITY.md) for data and key handling.
 
-## Переход с 0.25
+## Moving from 0.25
 
-Сначала синхронизируйте старую версию на всех телефонах и проверьте, что администратор получил все работы. Остановите ввод в старой версии. Перенос доступен на новом устройстве приложения до создания профиля. На телефоне администратора откройте «Перенести из 0.25 · root» и прочитайте старый журнал через Magisk либо выберите локальную копию файла journal2. Проверьте список людей и количество работ до сохранения. Задайте новые пароли.
+Sync all phones in the old app, confirm that the administrator has every job and stop editing the old log. Before creating a new profile, select **Import from 0.25 · root** on the administrator’s phone. Use Magisk or select a local copy of the journal2 file. Check the crew list and job count before saving. Set new passwords.
 
-Для уже перенесённого профиля используйте «Подключить сотрудника» у администратора и «Найти бригаду» у сотрудника. Сверьте код на обоих экранах и подтвердите только при совпадении. Проверьте одного сотрудника перед подключением остальных. Для сотрудников root не нужен.
+For imported profiles, select **Connect crew member** on the administrator’s phone and **Find crew** on the member’s phone. Confirm only if the codes match on both screens. Verify one member before connecting everyone else. Members do not need root.
 
-## Основные классы
+## Main classes
 
-- Gate, Main и Screen отвечают за вход и экраны.
-- Store хранит подписанные записи. Wire кодирует их и формирует изменения для обмена. Shared собирает представление совместных работ.
-- Rotation, Shift и Timeline считают смены, паузы и длительности.
-- Radio, Join и Transfer обеспечивают обмен и привязку телефонов.
-- DriveSync, GoogleDisk и CloudData отвечают за доступ к личному Диску и проверку копии.
+- Gate, Main and Screen handle sign-in and the UI. Language and Lang select the interface language and translate display strings.
+- Store keeps signed records. Wire encodes updates. Shared combines changes to shared jobs.
+- Rotation, Shift and Timeline calculate schedules, breaks and durations.
+- Radio, Join and Transfer handle device pairing and exchange.
+- DriveSync, GoogleDisk and CloudData handle Drive access and copy validation.
