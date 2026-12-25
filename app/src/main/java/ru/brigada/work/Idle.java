@@ -17,11 +17,11 @@ final class Idle {
         NotificationManager nm=c.getSystemService(NotificationManager.class);
         if(deadline==0){nm.cancel(ID);notified=0;return;}
         if(!Reminders.allowed(c))return;
-        NotificationChannel channel=new NotificationChannel("idle13","Выбор занятия",NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel channel=new NotificationChannel("idle13",Lang.t("Выбор занятия"),NotificationManager.IMPORTANCE_DEFAULT);
         channel.setShowBadge(false);channel.setSound(null,null);channel.enableVibration(false);nm.createNotificationChannel(channel);
         Notification n=new Notification.Builder(c,"idle13").setSmallIcon(c.getApplicationInfo().icon)
-            .setContentTitle("Нет активных работ · выберите занятие")
-            .setContentText("Без выбора появится запись «Планирование рабочего времени». Откройте «Тригаду».")
+            .setContentTitle(Lang.t("Нет активных работ · выберите занятие"))
+            .setContentText(Lang.t("Без выбора появится запись «Планирование рабочего времени». Откройте «Тригаду»."))
             .setWhen(deadline).setUsesChronometer(true).setChronometerCountDown(true)
             .setContentIntent(Reminders.show(c)).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setTimeoutAfter(Math.max(1,deadline-System.currentTimeMillis())).build();

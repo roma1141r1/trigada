@@ -54,18 +54,19 @@ final class Rotation {
         return d.plusDays((i<work?work:work+rest)-i);
     }
     static String remaining(long days){
-        if(days==0)return "Сегодня последний день вахты";
+        if(Lang.english&&days>0)return days+(days==1?" day":" days")+" left on rotation";
+        if(days==0)return Lang.t("Сегодня последний день вахты");
         long last=days%10,pair=days%100;
         boolean one=last==1&&pair!=11;
-        String unit=one?"день":last>=2&&last<=4&&(pair<12||pair>14)?"дня":"дней";
-        return "До конца вахты "+(one?"остался ":"осталось ")+days+" "+unit;
+        String unit=one?Lang.t("день"):last>=2&&last<=4&&(pair<12||pair>14)?Lang.t("дня"):Lang.t("дней");
+        return Lang.t("До конца вахты ")+(one?Lang.t("остался "):Lang.t("осталось "))+days+" "+unit;
     }
     String describe(LocalDate today){
         boolean on=working(today);
         LocalDate next=change(today);
         long total=monthly()?next.toEpochDay()-first().plusMonths(month(today)).toEpochDay():(on?work:rest);
         long current=total-(next.toEpochDay()-today.toEpochDay())+1;
-        return (on?"Вахта ":"Межвахта ")+current+" из "+total+(on?" · по "+FORMAT.format(next.minusDays(1))+"\n"+remaining(total-current):" · выход "+FORMAT.format(next));
+        return (on?Lang.t("Вахта "):Lang.t("Межвахта "))+current+Lang.t(" из ")+total+(on?Lang.t(" · по ")+FORMAT.format(next.minusDays(1))+"\n"+remaining(total-current):Lang.t(" · выход ")+FORMAT.format(next));
     }
     long next(long now,int event,int lead,ZoneId z){
         LocalDate date=Instant.ofEpochMilli(now).atZone(z).toLocalDate();

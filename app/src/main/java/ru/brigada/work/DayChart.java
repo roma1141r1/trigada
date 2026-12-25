@@ -39,15 +39,15 @@ final class DayChart {
             v.setPadding(i.left+a.dp(16),i.top+a.dp(6),i.right+a.dp(16),i.bottom);return w;
         });
         LinearLayout title=line(root);
-        weight(a.text(title,"Диаграмма смены",21,a.ink,true));
-        control(title,"×","Закрыть",dialog::dismiss);
+        weight(a.text(title,Lang.t("Диаграмма смены"),21,a.ink,true));
+        control(title,"×",Lang.t("Закрыть"),dialog::dismiss);
         staff=a.text(root,"",16,a.green,true);
         staff.setMinHeight(a.dp(42));staff.setGravity(Gravity.CENTER_VERTICAL);staff.setOnClickListener(v->choose());
         LinearLayout dates=line(root);dates.setBackground(a.bg(a.soft,12));
-        control(dates,"‹","Предыдущий день",()->set(day.minusDays(1)));
+        control(dates,"‹",Lang.t("Предыдущий день"),()->set(day.minusDays(1)));
         calendar=a.text(dates,"",16,a.ink,true);weight(calendar);calendar.setGravity(Gravity.CENTER);
         calendar.setMinHeight(a.dp(46));calendar.setOnClickListener(v->pick());
-        next=control(dates,"›","Следующий день",()->set(day.plusDays(1)));
+        next=control(dates,"›",Lang.t("Следующий день"),()->set(day.plusDays(1)));
         scroll=new ScrollView(a);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         list=a.box(null,false,0);scroll.addView(list);
         dialog.setContentView(root);dialog.show();win.setLayout(-1,-1);
@@ -67,7 +67,7 @@ final class DayChart {
         List<Person> people=new ArrayList<>(Store.book.values());
         String[] names=new String[people.size()];
         for(int i=0;i<names.length;i++)names[i]=WorkIcon.badge(Shared.involved(Store.book,people.get(i).id),System.currentTimeMillis())+"  "+people.get(i).name;
-        new AlertDialog.Builder(a).setTitle("Сотрудник").setItems(names,(d,i)->{
+        new AlertDialog.Builder(a).setTitle(Lang.t("Сотрудник")).setItems(names,(d,i)->{
             id=people.get(i).id;set(day);
         }).show();
     }
@@ -96,52 +96,52 @@ final class DayChart {
             p.jobs.add(entry.job);authors.put(entry.job,entry.owner.name);
         }
         boolean today=day.equals(LocalDate.now());
-        staff.setText(WorkIcon.badge(p,now)+"  "+(id.equals(Store.id)?"Я · ":"")+p.name+"  ▾");
-        calendar.setText((today?"Сегодня · ":"")+Rotation.FORMAT.format(day)+"  ▾");
+        staff.setText(WorkIcon.badge(p,now)+"  "+(id.equals(Store.id)?Lang.t("Я · "):"")+p.name+"  ▾");
+        calendar.setText((today?Lang.t("Сегодня · "):"")+Rotation.FORMAT.format(day)+"  ▾");
         next.setEnabled(!today);next.setAlpha(today?0.2f:1f);
         Timeline chart=new Timeline(p,day,now);
         list.removeAllViews();a.space(list,12);
-        if(!id.equals(Store.id))a.text(list,"Данные на "+a.date(p.at)+" · открытые работы по последнему статусу",13,a.gray,false);
+        if(!id.equals(Store.id))a.text(list,Lang.t("Данные на ")+a.date(p.at)+Lang.t(" · открытые работы по последнему статусу"),13,a.gray,false);
         LinearLayout total=line(list);
-        weight(a.text(total,chart.partial?"Подтверждено":"Занято за смену",16,a.ink,true));
+        weight(a.text(total,chart.partial?Lang.t("Подтверждено"):Lang.t("Занято за смену"),16,a.ink,true));
         TextView value=a.text(total,Timeline.time(chart.busy),21,a.green,true);
         value.setTypeface(Typeface.MONOSPACE,Typeface.BOLD);
-        a.text(list,"Параллельные работы учтены один раз",13,a.gray,false);
+        a.text(list,Lang.t("Параллельные работы учтены один раз"),13,a.gray,false);
         a.space(list,10);
-        LinearLayout legend=line(list);legend(legend,"Работа",WORK);legend(legend,"Пауза",PAUSE);legend(legend,"Кофе",COFFEE);legend(legend,"Обед",LUNCH);
+        LinearLayout legend=line(list);legend(legend,Lang.t("Работа"),WORK);legend(legend,Lang.t("Пауза"),PAUSE);legend(legend,Lang.t("Кофе"),COFFEE);legend(legend,Lang.t("Обед"),LUNCH);
         ZoneId overviewZone=chart.rows.isEmpty()?ZoneId.systemDefault():chart.rows.get(0).job.zoneId();
         boolean mixed=false;
         for(Row r:chart.rows)if(Shift.at(day,480,r.job.zoneId())!=Shift.at(day,480,overviewZone))mixed=true;
-        list.addView(new Track(overviewZone,mixed?Collections.emptyList():chart.union,true,"Смена с 08:00 до 18:00 с перерывами"),-1,a.dp(64));
-        if(mixed)a.text(list,"Разные часовые пояса. Каждая строка показана по местному времени начала работы.",13,a.gray,false);
-        a.text(list,"Кофе  10:00–10:30, 15:00–15:30"+(day.isBefore(Shift.THIRD)?"":", 17:00–17:30"),14,colors[COFFEE],true);
-        a.text(list,"Обед  12:00–13:30",14,colors[LUNCH],true);
+        list.addView(new Track(overviewZone,mixed?Collections.emptyList():chart.union,true,Lang.t("Смена с 08:00 до 18:00 с перерывами")),-1,a.dp(64));
+        if(mixed)a.text(list,Lang.t("Разные часовые пояса. Каждая строка показана по местному времени начала работы."),13,a.gray,false);
+        a.text(list,Lang.t("Кофе  10:00–10:30, 15:00–15:30, 17:00–17:30")+(day.isBefore(Shift.THIRD)?"":", 17:00–17:30"),14,colors[COFFEE],true);
+        a.text(list,Lang.t("Обед  12:00–13:30"),14,colors[LUNCH],true);
         boolean extra=false;
         for(Row r:chart.rows)for(Span s:r.spans)if(s.kind==EXTRA)extra=true;
-        if(extra)a.text(list,"● Работа в кофе-тайм",13,colors[EXTRA],true);
-        if(chart.partial)a.text(list,"Серым отмечены старые интервалы без точной истории пауз. В итог они не включены.",13,a.gray,false);
+        if(extra)a.text(list,Lang.t("● Работа в кофе-тайм"),13,colors[EXTRA],true);
+        if(chart.partial)a.text(list,Lang.t("Серым отмечены старые интервалы без точной истории пауз. В итог они не включены."),13,a.gray,false);
         a.space(list,14);
         if(chart.rows.isEmpty()){
-            a.text(list,"За этот день нет работ в интервале 08:00–18:00.",16,a.gray,false);
+            a.text(list,Lang.t("За этот день нет работ в интервале 08:00–18:00."),16,a.gray,false);
         }else{
-            a.text(list,"Нажмите на работу для разбивки по времени",13,a.gray,false);
+            a.text(list,Lang.t("Нажмите на работу для разбивки по времени"),13,a.gray,false);
             for(Row r:chart.rows){
                 a.space(list,10);
                 LinearLayout box=a.box(list,false,0);
                 LinearLayout heading=line(box);
                 weight(a.text(heading,WorkIcon.label(r.job),16,a.jobColor(r.job),true));
-                a.text(heading,r.partial?"Нет детализации":Timeline.time(r.worked),14,a.green,true);
+                a.text(heading,r.partial?Lang.t("Нет детализации"):Timeline.time(r.worked),14,a.green,true);
                 if(mixed)a.text(box,r.job.zoneId().getId(),12,a.gray,false);
-                box.addView(new Track(r.job.zoneId(),r.spans,false,r.job.title+" · "+Timeline.time(r.worked)),-1,a.dp(34));
+                box.addView(new Track(r.job.zoneId(),r.spans,false,Lang.title(r.job.title)+" · "+Timeline.time(r.worked)),-1,a.dp(34));
                 box.setOnClickListener(v->details(r));
             }
         }
         if(!chart.nights.isEmpty()){
             a.space(list,16);
             LinearLayout header=line(list);
-            weight(a.text(header,"Ночные работы",17,a.ink,true));
+            weight(a.text(header,Lang.t("Ночные работы"),17,a.ink,true));
             a.text(header,Timeline.time(chart.nightBusy),17,a.green,true);
-            a.text(list,"За выбранную дату · нажмите для разбивки",13,a.gray,false);
+            a.text(list,Lang.t("За выбранную дату · нажмите для разбивки"),13,a.gray,false);
             for(Row row:chart.nights){
                 LinearLayout entry=line(list);
                 weight(a.text(entry,WorkIcon.label(row.job),16,a.jobColor(row.job),true));
@@ -161,9 +161,9 @@ final class DayChart {
             a.space(l,10);
             String from=hm.format(Instant.ofEpochMilli(s.start).atZone(zone)),to=hm.format(Instant.ofEpochMilli(s.end).atZone(zone));
             a.text(l,from+" – "+to,16,a.ink,true);
-            a.text(l,Timeline.names[s.kind]+" · "+Timeline.time(s.end-s.start),15,colors[s.kind],true);
+            a.text(l,Lang.t(Timeline.names[s.kind])+" · "+Timeline.time(s.end-s.start),15,colors[s.kind],true);
         }
-        new AlertDialog.Builder(a).setTitle(row.job.title).setView(sc).setPositiveButton("Закрыть",null).show();
+        new AlertDialog.Builder(a).setTitle(Lang.title(row.job.title)).setView(sc).setPositiveButton(Lang.t("Закрыть"),null).show();
     }
     final class Track extends View {
         final Paint brush=new Paint(Paint.ANTI_ALIAS_FLAG);

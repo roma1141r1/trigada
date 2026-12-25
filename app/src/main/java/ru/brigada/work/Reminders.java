@@ -18,10 +18,10 @@ public class Reminders extends BroadcastReceiver {
     }
     static void channels(Context c){
         NotificationManager nm=c.getSystemService(NotificationManager.class);
-        NotificationChannel quiet=new NotificationChannel(QUIET,"За 5 минут · вибрация",NotificationManager.IMPORTANCE_DEFAULT);
+        NotificationChannel quiet=new NotificationChannel(QUIET,Lang.t("За 5 минут · вибрация"),NotificationManager.IMPORTANCE_DEFAULT);
         quiet.setShowBadge(false);quiet.setSound(null,null);quiet.enableVibration(true);quiet.setVibrationPattern(new long[]{0,150});
         nm.createNotificationChannel(quiet);
-        NotificationChannel bell=new NotificationChannel(BELL,"За 1 минуту · звонок",NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel bell=new NotificationChannel(BELL,Lang.t("За 1 минуту · звонок"),NotificationManager.IMPORTANCE_HIGH);
         bell.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
             new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
         bell.setShowBadge(false);bell.enableVibration(false);nm.createNotificationChannel(bell);
@@ -67,8 +67,8 @@ public class Reminders extends BroadcastReceiver {
         int minute=Shift.events[i];
         String time=String.format(Locale.ROOT,"%02d:%02d",minute/60,minute%60);
         Notification n=new Notification.Builder(c,lead==1?BELL:QUIET)
-            .setSmallIcon(c.getApplicationInfo().icon).setContentTitle(Shift.names[i]+" в "+time)
-            .setContentText(lead==1?"Через 1 минуту":"Через 5 минут")
+            .setSmallIcon(c.getApplicationInfo().icon).setContentTitle(Lang.t(Shift.names[i])+Lang.t(" в ")+time)
+            .setContentText(lead==1?Lang.t("Через 1 минуту"):Lang.t("Через 5 минут"))
             .setCategory(Notification.CATEGORY_ALARM).setContentIntent(show(c))
             .setAutoCancel(true).setTimeoutAfter(lead==1?10000L:235000L).build();
         try{c.getSystemService(NotificationManager.class).notify(100+i,n);}catch(SecurityException ignored){}

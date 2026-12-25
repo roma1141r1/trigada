@@ -26,7 +26,7 @@ public class Setup extends Screen {
     }
     static String summary(Context c){
         int n=0;for(int i=0;i<4;i++)if(granted(c,i))n++;
-        return n==4?"Всё разрешено":"Разрешено "+n+" из 4";
+        return n==4?Lang.t("Всё разрешено"):Lang.t("Разрешено ")+n+Lang.t(" из 4");
     }
     int step,attempted;
     boolean waiting,first;
@@ -52,27 +52,27 @@ public class Setup extends Screen {
     void draw(){
         if(isFinishing()||waiting)return;
         while(step<4&&granted(this,step))step++;
-        panel.removeAllViews();space(panel,16);
-        text(panel,"ТРИГАДА   /   РАЗРЕШЕНИЯ",14,green,true);space(panel,16);
+        panel.removeAllViews();space(panel,16);button(panel,Language.caption(),()->Language.pick(this));space(panel,10);
+        text(panel,Lang.t("ТРИГАДА   /   РАЗРЕШЕНИЯ"),14,green,true);space(panel,16);
         if(step>=4){
             if(first&&attempted==0){done();return;}
             text(panel,summary(this),24,ink,true);space(panel,14);
             for(int i=0;i<4;i++){
                 boolean ok=granted(this,i);final int pick=i;
-                TextView row=text(panel,(ok?"✓  ":"›  ")+labels[i],16,ok?green:orange,true);
+                TextView row=text(panel,(ok?"✓  ":"›  ")+Lang.t(labels[i]),16,ok?green:orange,true);
                 row.setPadding(0,dp(12),0,dp(12));
                 if(!ok)row.setOnClickListener(v->{step=pick;draw();});
             }
-            text(panel,"Пропущенные разрешения можно выдать позже в настройках. Если прошивка отдельно ограничивает автозапуск, разрешите его в настройках телефона.",14,gray,false);
-            space(panel,18);button(panel,first?"Продолжить":"Готово",this::done);
+            text(panel,Lang.t("Пропущенные разрешения можно выдать позже в настройках. Если прошивка отдельно ограничивает автозапуск, разрешите его в настройках телефона."),14,gray,false);
+            space(panel,18);button(panel,first?Lang.t("Продолжить"):Lang.t("Готово"),this::done);
             return;
         }
-        text(panel,labels[step],25,ink,true);space(panel,10);
-        text(panel,reasons[step],16,gray,false);space(panel,20);
+        text(panel,Lang.t(labels[step]),25,ink,true);space(panel,10);
+        text(panel,Lang.t(reasons[step]),16,gray,false);space(panel,20);
         final int current=step;
-        button(panel,"Разрешить",this::ask);
+        button(panel,Lang.t("Разрешить"),this::ask);
         space(panel,10);
-        Button skip=button(panel,"Пропустить",()->{step++;draw();});
+        Button skip=button(panel,Lang.t("Пропустить"),()->{step++;draw();});
         skip.setBackground(bg(soft,12));skip.setTextColor(green);
         if(first&&step<2&&(attempted&(1<<step))==0)
             panel.post(()->{if(current==step&&hasWindowFocus()&&!waiting&&!isFinishing())ask();});
@@ -99,7 +99,7 @@ public class Setup extends Screen {
             startActivityForResult(i,91);
         }catch(Exception e){
             try{startActivityForResult(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,pkg),91);}
-            catch(Exception ignored){waiting=false;toast("Откройте настройки приложения вручную");draw();}
+            catch(Exception ignored){waiting=false;toast(Lang.t("Откройте настройки приложения вручную"));draw();}
         }
     }
     void returned(){

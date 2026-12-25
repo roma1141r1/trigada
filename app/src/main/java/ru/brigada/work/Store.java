@@ -13,7 +13,7 @@ final class Store {
     static AtomicFile file;
     static String id,group;
     static SharedPreferences pref;
-    static volatile String status="Обмен выключен";
+    static volatile String status=Lang.t("Обмен выключен");
     static volatile long last;
     static volatile int change;
     static Member me;

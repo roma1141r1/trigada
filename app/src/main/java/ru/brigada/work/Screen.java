@@ -69,7 +69,7 @@ class Screen extends Activity {
         return e;
     }
     void showPasswords(LinearLayout l,EditText... fields){
-        CheckBox show=new CheckBox(this);show.setText("Показать введённые пароли");show.setTextColor(ink);
+        CheckBox show=new CheckBox(this);show.setText(Lang.t("Показать введённые пароли"));show.setTextColor(ink);
         show.setOnCheckedChangeListener((v,on)->{
             for(EditText e:fields)if(e!=null){
                 int pos=e.getSelectionEnd();
@@ -91,7 +91,7 @@ class Screen extends Activity {
     }
     String val(EditText t){return t.getText().toString().trim();}
     void copy(String token){
-        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Тригада",token));
-        toast("Скопировано");
+        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText(Lang.t("Тригада"),token));
+        toast(Lang.t("Скопировано"));
     }
 }

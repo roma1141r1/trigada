@@ -42,7 +42,7 @@ final class Nearby {
         if(stopped){socket.close();return;}
         ui.exchange(socket.getInputStream(),socket.getOutputStream());
     }
-    void fail(){if(!stopped)ui.fail("Связь прервана. Снова откройте подключение на обоих телефонах.");}
+    void fail(){if(!stopped)ui.fail(Lang.t("Связь прервана. Снова откройте подключение на обоих телефонах."));}
     final AdvertiseCallback advertising=new AdvertiseCallback(){
         public void onStartFailure(int code){fail();}
     };

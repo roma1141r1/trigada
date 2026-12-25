@@ -29,10 +29,10 @@ final class Updates {
         if(!Reminders.allowed(c))return;
         try{
             NotificationManager nm=c.getSystemService(NotificationManager.class);
-            NotificationChannel ch=new NotificationChannel("updates13","Обновления",NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationChannel ch=new NotificationChannel("updates13",Lang.t("Обновления"),NotificationManager.IMPORTANCE_DEFAULT);
             ch.setShowBadge(false);nm.createNotificationChannel(ch);
             Notification.Builder b=new Notification.Builder(c,"updates13")
-                .setSmallIcon(c.getApplicationInfo().icon).setContentTitle("Тригада · обновление")
+                .setSmallIcon(c.getApplicationInfo().icon).setContentTitle(Lang.t("Тригада · обновление"))
                 .setContentText(text).setOnlyAlertOnce(true).setOngoing(!ready&&pct>=0).setAutoCancel(ready);
             if(pct>=0)b.setProgress(100,pct,false);
             if(ready)b.setContentIntent(PendingIntent.getActivity(c,ID,new Intent(c,Install.class),Reminders.FLAGS));
@@ -64,16 +64,16 @@ final class Updates {
                 if(!Exchange.due(c))throw new IllegalStateException();
                 long now=SystemClock.elapsedRealtime();
                 if(pct==0||now-lastProgress[0]>=500){
-                    show(c,"Скачивается по Bluetooth · "+pct+"%",pct,false);
+                    show(c,Lang.t("Скачивается по Bluetooth · ")+pct+"%",pct,false);
                     lastProgress[0]=now;
                 }
             });
             PackageInfo next=verify(c,part);check(next.getLongVersionCode()==l.peerVersion);
             check(part.renameTo(ready(c)));
             Store.pref.edit().putLong("upgradeVersion",l.peerVersion).apply();
-            show(c,"Версия "+next.versionName+" скачана. Нажмите для установки",-1,true);
+            show(c,Lang.t("Версия ")+next.versionName+Lang.t(" скачана. Нажмите для установки"),-1,true);
         }catch(Exception e){
-            show(c,"Загрузка прервана. Повтор при встрече с администратором",-1,false);throw e;
+            show(c,Lang.t("Загрузка прервана. Повтор при встрече с администратором"),-1,false);throw e;
         }finally{part.delete();downloading.set(false);}
     }
     static void clean(Context c){

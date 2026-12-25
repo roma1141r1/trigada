@@ -44,7 +44,7 @@ final class QuickLogin {
         if(a.scan!=null||!a.active||a.isFinishing())return;
         SharedPreferences p=a.prefs;
         if(!available(a)){
-            a.toast("Биометрия недоступна. Используйте личный пароль");
+            a.toast(Lang.t("Биометрия недоступна. Используйте личный пароль"));
             if(setup)a.next();return;
         }
         CancellationSignal signal=new CancellationSignal();a.scan=signal;
@@ -60,10 +60,10 @@ final class QuickLogin {
                 payload=dec(pair[1]);
             }
             BiometricPrompt prompt=new BiometricPrompt.Builder(a)
-                .setTitle(setup?"Включить быстрый вход":"Вход в Тригаду")
-                .setSubtitle("Подтвердите вход с помощью биометрии телефона")
+                .setTitle(setup?Lang.t("Включить быстрый вход"):Lang.t("Вход в Тригаду"))
+                .setSubtitle(Lang.t("Подтвердите вход с помощью биометрии телефона"))
                 .setAllowedAuthenticators(STRONG)
-                .setNegativeButton(setup?"Не сейчас":"Ввести пароль",a.getMainExecutor(),(d,w)->a.finishScan(signal,setup))
+                .setNegativeButton(setup?Lang.t("Не сейчас"):Lang.t("Ввести пароль"),a.getMainExecutor(),(d,w)->a.finishScan(signal,setup))
                 .build();
             prompt.authenticate(new BiometricPrompt.CryptoObject(cipher),signal,a.getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
                 public void onAuthenticationError(int code,CharSequence message){
@@ -80,7 +80,7 @@ final class QuickLogin {
                         byte[] data=verified.doFinal(payload);
                         if(setup){
                             check(p.edit().putString(BOX,enc(verified.getIV())+"."+enc(data)).putBoolean(ASKED,true).commit());
-                            a.toast("Вход по биометрии включён");
+                            a.toast(Lang.t("Вход по биометрии включён"));
                         }else check(p.contains(BOX)&&MessageDigest.isEqual(data,expected));
                         a.finishScan(signal,true);
                     }catch(Exception ex){a.scanFailure(signal,setup);}

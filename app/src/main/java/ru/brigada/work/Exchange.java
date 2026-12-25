@@ -12,7 +12,7 @@ public class Exchange extends BroadcastReceiver {
     }
     static boolean admin(Context c){return Accounts.prefs(c).contains("admin");}
     static String hours(Context c){
-        return admin(c)?"Круглосуточно на вахте":"08:00–18:00 и во время ночной работы";
+        return admin(c)?Lang.t("Круглосуточно на вахте"):Lang.t("08:00–18:00 и во время ночной работы");
     }
     static boolean due(Context c){
         synchronized(Store.class){
@@ -52,7 +52,7 @@ public class Exchange extends BroadcastReceiver {
         if(!Accounts.prefs(c).contains("token"))return;
         if(!Roster.working(c)||Duty.refresh())return;
         try{c.startForegroundService(new Intent(c,Duty.class));}
-        catch(Exception e){Store.status="Откройте приложение для запуска службы";retry(c);}
+        catch(Exception e){Store.status=Lang.t("Откройте приложение для запуска службы");retry(c);}
     }
     public void onReceive(Context c,Intent i){
         if(BluetoothAdapter.ACTION_STATE_CHANGED.equals(i.getAction())){

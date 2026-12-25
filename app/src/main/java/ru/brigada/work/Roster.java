@@ -26,7 +26,7 @@ final class Roster {
         }else{
             ReturnDay.plan(c,Shift.at(boundary,Exchange.admin(c)?0:470,ZoneId.systemDefault()));
             for(int code=1;code<=4;code++)Exchange.alarm(c,code,0);
-            Idle.cancel(c);Store.status="Межвахта";
+            Idle.cancel(c);Store.status=Lang.t("Межвахта");
             c.stopService(new Intent(c,Duty.class));
             Reminders.cancelAll(c);
             receiver(c,Exchange.class,false);receiver(c,Reminders.class,false);

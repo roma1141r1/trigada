@@ -21,7 +21,7 @@ public final class CountWidget extends AppWidgetProvider {
             v.setOnClickPendingIntent(R.id.open_app,Reminders.show(c));
             v.setViewVisibility(R.id.count,count==0?View.GONE:View.VISIBLE);
             v.setTextViewText(R.id.count,Integer.toString(count));
-            v.setContentDescription(R.id.open_app,"Тригада. Активных работ "+count);
+            v.setContentDescription(R.id.open_app,Lang.t("Тригада. Активных работ ")+count);
             manager.updateAppWidget(widget,v);
         }catch(RuntimeException ignored){}
     }

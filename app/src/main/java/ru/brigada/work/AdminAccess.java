@@ -68,12 +68,12 @@ final class AdminAccess {
     void confirm(Runnable action){
         if(!prefs.contains("admin")||signal!=null)return;
         if(!a.getSystemService(KeyguardManager.class).isDeviceSecure()){
-            a.toast("Нужен PIN, графический ключ или пароль блокировки телефона");return;
+            a.toast(Lang.t("Нужен PIN, графический ключ или пароль блокировки телефона"));return;
         }
         CancellationSignal current=new CancellationSignal();signal=current;
         try{
-            new BiometricPrompt.Builder(a).setTitle("Тригада · Администратор")
-                .setSubtitle("Подтвердите блокировку экрана для доступа к паролям")
+            new BiometricPrompt.Builder(a).setTitle(Lang.t("Тригада · Администратор"))
+                .setSubtitle(Lang.t("Подтвердите блокировку экрана для доступа к паролям"))
                 .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL)
                 .build().authenticate(current,a.getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
                     public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result){
@@ -85,7 +85,7 @@ final class AdminAccess {
                         if(signal==current){signal=null;a.toast(why.toString());}
                     }
                 });
-        }catch(Exception e){signal=null;a.toast("Не удалось вызвать проверку блокировки телефона");}
+        }catch(Exception e){signal=null;a.toast(Lang.t("Не удалось вызвать проверку блокировки телефона"));}
     }
     void dispatch(){
         if(resumed&&after!=null&&!a.isFinishing()&&!a.isDestroyed()){
@@ -97,7 +97,7 @@ final class AdminAccess {
     void close(){hide();after=null;if(signal!=null)signal.cancel();signal=null;}
     AlertDialog.Builder builder(String title,LinearLayout l){
         ScrollView sc=new ScrollView(a);sc.addView(l);
-        return new AlertDialog.Builder(a).setTitle(title).setView(sc).setNegativeButton("Закрыть",null);
+        return new AlertDialog.Builder(a).setTitle(title).setView(sc).setNegativeButton(Lang.t("Закрыть"),null);
     }
     void show(AlertDialog d){
         dialog=d;d.show();
@@ -110,38 +110,38 @@ final class AdminAccess {
             try{
                 Member m=owner(prefs);
                 LinearLayout l=a.box(null,false,20);
-                a.text(l,"Название бригады",14,a.gray,false);a.text(l,m.team,18,a.ink,true);
-                a.text(l,"Логин администратора",14,a.gray,false);a.text(l,m.login,18,a.ink,true);
+                a.text(l,Lang.t("Название бригады"),14,a.gray,false);a.text(l,m.team,18,a.ink,true);
+                a.text(l,Lang.t("Логин администратора"),14,a.gray,false);a.text(l,m.login,18,a.ink,true);
                 a.space(l,10);
                 boolean stored=prefs.contains(BOX);
                 TextView value=a.text(l,"",17,a.ink,true);
                 if(stored){
-                    a.text(l,"Пароль бригады скроется через 30 секунд",13,a.gray,false);
-                    try{value.setText(read(prefs));}catch(Exception e){value.setText("Пароль недоступен. Задайте новый.");}
+                    a.text(l,Lang.t("Пароль бригады скроется через 30 секунд"),13,a.gray,false);
+                    try{value.setText(read(prefs));}catch(Exception e){value.setText(Lang.t("Пароль недоступен. Задайте новый."));}
                 }else{
-                    value.setText("В прежней версии пароль не сохранялся для просмотра.");
+                    value.setText(Lang.t("В прежней версии пароль не сохранялся для просмотра."));
                     a.space(l,8);
-                    a.button(l,"Сохранить известный пароль",()->{dialog.dismiss();form(false,true);});
+                    a.button(l,Lang.t("Сохранить известный пароль"),()->{dialog.dismiss();form(false,true);});
                 }
-                a.space(l,10);a.button(l,"Сменить пароль бригады",()->{dialog.dismiss();form(false,false);});
-                AlertDialog d=builder("Доступ бригады",l).create();
+                a.space(l,10);a.button(l,Lang.t("Сменить пароль бригады"),()->{dialog.dismiss();form(false,false);});
+                AlertDialog d=builder(Lang.t("Доступ бригады"),l).create();
                 d.setOnDismissListener(x->value.setText(""));
                 show(d);value.postDelayed(()->{if(d.isShowing())d.dismiss();},30000);
-            }catch(Exception e){a.toast("На этом телефоне нет ключа администратора");}
+            }catch(Exception e){a.toast(Lang.t("На этом телефоне нет ключа администратора"));}
         });
     }
     void form(boolean both,boolean remember){
         Member me;
-        try{me=owner(prefs);}catch(Exception e){a.toast("Ключ администратора недоступен");return;}
+        try{me=owner(prefs);}catch(Exception e){a.toast(Lang.t("Ключ администратора недоступен"));return;}
         LinearLayout l=a.box(null,false,20);
         a.text(l,me.team+" · @"+me.login,17,a.ink,true);
-        a.text(l,remember?"Введите текущий пароль один раз для защищённого хранения.":"От 8 символов. Личный пароль и пароль бригады должны отличаться. Журнал и сотрудники сохранятся.",14,a.gray,false);
-        EditText personal=both?a.labelled(l,"1. Новый личный пароль"):null;
-        EditText again=both?a.labelled(l,"2. Повтор личного пароля"):null;
-        EditText team=a.labelled(l,remember?"Текущий пароль бригады":(both?"3. ":"1. ")+"Новый пароль бригады");
-        EditText repeat=remember?null:a.labelled(l,(both?"4. ":"2. ")+"Повтор пароля бригады");
+        a.text(l,remember?Lang.t("Введите текущий пароль один раз для защищённого хранения."):Lang.t("От 8 символов. Личный пароль и пароль бригады должны отличаться. Журнал и сотрудники сохранятся."),14,a.gray,false);
+        EditText personal=both?a.labelled(l,Lang.t("1. Новый личный пароль")):null;
+        EditText again=both?a.labelled(l,Lang.t("2. Повтор личного пароля")):null;
+        EditText team=a.labelled(l,remember?Lang.t("Текущий пароль бригады"):(both?"3. ":"1. ")+Lang.t("Новый пароль бригады"));
+        EditText repeat=remember?null:a.labelled(l,(both?"4. ":"2. ")+Lang.t("Повтор пароля бригады"));
         a.showPasswords(l,personal,again,team,repeat);
-        AlertDialog d=builder(both?"Новые пароли":"Пароль бригады",l).setPositiveButton("Сохранить",null).create();
+        AlertDialog d=builder(both?Lang.t("Новые пароли"):Lang.t("Пароль бригады"),l).setPositiveButton(Lang.t("Сохранить"),null).create();
         show(d);Button ok=d.getButton(-1);
         ok.setOnClickListener(v->{
             String pw=both?personal.getText().toString():"",g=team.getText().toString();
@@ -150,14 +150,14 @@ final class AdminAccess {
             new Thread(()->{
                 String error=null;
                 try{replace(prefs,pw,g,remember);}
-                catch(SamePassword e){error="Этот пароль уже используется для входа. Выберите другой для бригады";}
-                catch(WrongPassword e){error="Неверный текущий пароль бригады";}
-                catch(Exception e){error="Не удалось сохранить данные на телефоне";}
+                catch(SamePassword e){error=Lang.t("Этот пароль уже используется для входа. Выберите другой для бригады");}
+                catch(WrongPassword e){error=Lang.t("Неверный текущий пароль бригады");}
+                catch(Exception e){error=Lang.t("Не удалось сохранить данные на телефоне");}
                 String message=error;
                 a.runOnUiThread(()->{
                     if(!d.isShowing())return;
                     if(message==null){
-                        d.dismiss();a.toast("Сохранено");
+                        d.dismiss();a.toast(Lang.t("Сохранено"));
                         if(both&&a instanceof Gate)((Gate)a).next();
                     }else{
                         d.setCancelable(true);d.getButton(-2).setEnabled(true);ok.setEnabled(true);

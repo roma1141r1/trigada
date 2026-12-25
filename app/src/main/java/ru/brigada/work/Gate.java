@@ -26,7 +26,7 @@ public class Gate extends Screen {
         if(scan!=signal)return;
         QuickLogin.disable(prefs);
         prefs.edit().remove(QuickLogin.ASKED).apply();
-        toast("Биометрия недоступна. Войдите по паролю и подключите её заново");
+        toast(Lang.t("Биометрия недоступна. Войдите по паролю и подключите её заново"));
         finishScan(signal,setup);
         if(!setup&&active)home();
     }
@@ -54,11 +54,11 @@ public class Gate extends Screen {
         if(!prefs.contains("token")||prefs.contains(QuickLogin.BOX)||prefs.getBoolean(QuickLogin.ASKED,false)||!QuickLogin.available(this)){
             next();return;
         }
-        offer=new AlertDialog.Builder(this).setTitle("Вход по отпечатку пальца?")
-            .setMessage("При следующем входе Android предложит отпечаток или другую надёжную биометрию телефона. Подойдёт любой зарегистрированный на телефоне отпечаток. Вход по паролю останется доступен.")
+        offer=new AlertDialog.Builder(this).setTitle(Lang.t("Вход по отпечатку пальца?"))
+            .setMessage(Lang.t("При следующем входе Android предложит отпечаток или другую надёжную биометрию телефона. Подойдёт любой зарегистрированный на телефоне отпечаток. Вход по паролю останется доступен."))
             .setCancelable(false)
-            .setNegativeButton("Не сейчас",(d,w)->{prefs.edit().putBoolean(QuickLogin.ASKED,true).apply();next();})
-            .setPositiveButton("Включить",(d,w)->QuickLogin.prompt(this,true)).show();
+            .setNegativeButton(Lang.t("Не сейчас"),(d,w)->{prefs.edit().putBoolean(QuickLogin.ASKED,true).apply();next();})
+            .setPositiveButton(Lang.t("Включить"),(d,w)->QuickLogin.prompt(this,true)).show();
     }
     public void onCreate(Bundle b){
         super.onCreate(b);prefs=Accounts.prefs(this);
@@ -81,12 +81,12 @@ public class Gate extends Screen {
     protected void onRestart(){super.onRestart();if(prefs.contains("req"))home();}
     void title(String s){
         panel.removeAllViews();space(panel,30);
-        text(panel,"ТРИГАДА   /   0.30",14,green,true);space(panel,12);
+        text(panel,Lang.t("ТРИГАДА   /   0.31"),14,green,true);space(panel,12);
         text(panel,s,27,ink,true);space(panel,16);
     }
     interface Work {void run()throws Exception;}
     void async(Button btn,Work work,Runnable done,String error){
-        int now=generation;btn.setEnabled(false);String label=btn.getText().toString();btn.setText("Проверка…");
+        int now=generation;btn.setEnabled(false);String label=btn.getText().toString();btn.setText(Lang.t("Проверка…"));
         new Thread(()->{
             boolean success=false;
             try{work.run();success=true;}catch(Exception ignored){}
@@ -100,26 +100,26 @@ public class Gate extends Screen {
     }
     void home(){
         if(!prefs.contains("req")){
-            title("Начало работы");
-            text(panel,"Для перехода с 0.25 администратор переносит журнал, сотрудники выбирают «Найти бригаду».",16,gray,false);
-            space(panel,16);button(panel,"Найти бригаду",()->Transfer.launch(this,"join"));
-            space(panel,12);button(panel,"Перенести из 0.25 · root",()->Transfer.launch(this,"import"));
-            space(panel,18);text(panel,"Новая бригада или обычная заявка",14,gray,false);
+            title(Lang.t("Начало работы"));button(panel,Language.caption(),()->Language.pick(this));space(panel,10);
+            text(panel,Lang.t("Для перехода с 0.25 администратор переносит журнал, сотрудники выбирают «Найти бригаду»."),16,gray,false);
+            space(panel,16);button(panel,Lang.t("Найти бригаду"),()->Transfer.launch(this,"join"));
+            space(panel,12);button(panel,Lang.t("Перенести из 0.25 · root"),()->Transfer.launch(this,"import"));
+            space(panel,18);text(panel,Lang.t("Новая бригада или обычная заявка"),14,gray,false);
             space(panel,22);
-            button(panel,"Создать бригаду",()->register(true));space(panel,12);
-            button(panel,"Вступить в бригаду",()->register(false));return;
+            button(panel,Lang.t("Создать бригаду"),()->register(true));space(panel,12);
+            button(panel,Lang.t("Вступить в бригаду"),()->register(false));return;
         }
-        title("Вход");
-        text(panel,"Логин",14,gray,false);
-        EditText user=input(panel,"Логин",32);
-        EditText pass=password(panel,"Личный пароль");
+        title(Lang.t("Вход"));button(panel,Language.caption(),()->Language.pick(this));space(panel,10);
+        text(panel,Lang.t("Логин"),14,gray,false);
+        EditText user=input(panel,Lang.t("Логин"),32);
+        EditText pass=password(panel,Lang.t("Личный пароль"));
         credentials(user,pass,false);
         showPasswords(panel,pass);
         space(panel,18);
-        Button b=button(panel,"Войти",()->{});
+        Button b=button(panel,Lang.t("Войти"),()->{});
         if(prefs.contains(QuickLogin.BOX)&&prefs.contains("token")){
             space(panel,12);
-            Button bio=button(panel,"Войти по отпечатку",()->QuickLogin.prompt(this,false));
+            Button bio=button(panel,Lang.t("Войти по отпечатку"),()->QuickLogin.prompt(this,false));
             bio.setBackground(bg(soft,12));bio.setTextColor(green);
             if(autoPrompt){
                 autoPrompt=false;
@@ -128,7 +128,7 @@ public class Gate extends Screen {
         }
         if(prefs.contains("admin")){
             space(panel,12);
-            Button reset=button(panel,"Забыл оба пароля",adminAccess::resetBoth);
+            Button reset=button(panel,Lang.t("Забыл оба пароля"),adminAccess::resetBoth);
             reset.setBackground(bg(soft,12));reset.setTextColor(green);
         }
         b.setOnClickListener(v->{
@@ -137,51 +137,51 @@ public class Gate extends Screen {
             async(b,()->{
                 Member me=new Member(prefs.getString("req",""));
                 check(matches(pw,prefs.getString("personal",""))&&me.login.equals(login));
-            },this::verified,"Неверный логин или пароль");
+            },this::verified,Lang.t("Неверный логин или пароль"));
         });
     }
     void register(boolean admin){
-        title(admin?"Новая бригада":"Заявка на вступление");
-        EditText team=input(panel,"Название бригады",40);
-        EditText name=input(panel,"ФИО",40);
-        EditText user=input(panel,"Логин, например roman",32);
-        EditText pass=labelled(panel,"1. Личный пароль");
+        title(admin?Lang.t("Новая бригада"):Lang.t("Заявка на вступление"));
+        EditText team=input(panel,Lang.t("Название бригады"),40);
+        EditText name=input(panel,Lang.t("ФИО"),40);
+        EditText user=input(panel,Lang.t("Логин, например roman"),32);
+        EditText pass=labelled(panel,Lang.t("1. Личный пароль"));
         credentials(user,pass,true);
         team.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         name.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        EditText confirm=labelled(panel,"2. Повтор личного пароля");
-        EditText group=admin?labelled(panel,"3. Пароль бригады"):null;
-        EditText repeat=admin?labelled(panel,"4. Повтор пароля бригады"):null;
+        EditText confirm=labelled(panel,Lang.t("2. Повтор личного пароля"));
+        EditText group=admin?labelled(panel,Lang.t("3. Пароль бригады")):null;
+        EditText repeat=admin?labelled(panel,Lang.t("4. Повтор пароля бригады")):null;
         showPasswords(panel,pass,confirm,group,repeat);
-        text(panel,"Логин от 2 символов, латиница, цифры, дефис и _. Пароли от 8 символов. Сохраните пароли в надёжном месте.",14,gray,false);
-        if(admin)text(panel,"Пароль бригады нужен только вам для добавления сотрудников.",14,green,true);
+        text(panel,Lang.t("Логин от 2 символов, латиница, цифры, дефис и _. Пароли от 8 символов. Сохраните пароли в надёжном месте."),14,gray,false);
+        if(admin)text(panel,Lang.t("Пароль бригады нужен только вам для добавления сотрудников."),14,green,true);
         space(panel,16);
-        Button b=button(panel,admin?"Создать":"Получить заявку",()->{});
-        space(panel,12);Button back=button(panel,"Назад",this::home);
+        Button b=button(panel,admin?Lang.t("Создать"):Lang.t("Получить заявку"),()->{});
+        space(panel,12);Button back=button(panel,Lang.t("Назад"),this::home);
         b.setOnClickListener(v->{
             String t=val(team),n=val(name),l=val(user).toLowerCase(Locale.ROOT),pw=pass.getText().toString(),g=admin?group.getText().toString():null;
-            if(t.isEmpty()||n.isEmpty()||!l.matches("[a-z0-9_-]{2,32}")){toast("Проверьте название, ФИО и логин");return;}
+            if(t.isEmpty()||n.isEmpty()||!l.matches("[a-z0-9_-]{2,32}")){toast(Lang.t("Проверьте название, ФИО и логин"));return;}
             if(!validatePasswords(pass,confirm,group,repeat))return;
             back.setEnabled(false);
-            async(b,()->Accounts.create(this,t,l,n,pw,g),this::verified,"Ошибка регистрации. Проверьте ФИО, название и доступность Android Keystore");
+            async(b,()->Accounts.create(this,t,l,n,pw,g),this::verified,Lang.t("Ошибка регистрации. Проверьте ФИО, название и доступность Android Keystore"));
             b.postDelayed(()->back.setEnabled(true),3000);
         });
     }
     void next(){
         if(prefs.contains("token")){
-            title("Открываем журнал…");
-            Button retry=button(panel,"Повторить",this::next);
+            title(Lang.t("Открываем журнал…"));
+            Button retry=button(panel,Lang.t("Повторить"),this::next);
             async(retry,()->Store.init(this),()->{
                 enter=true;startActivity(new Intent(this,Main.class));finish();
-            },"Не удалось открыть журнал или ключ телефона");return;
+            },Lang.t("Не удалось открыть журнал или ключ телефона"));return;
         }
-        title("Ожидаем подтверждение");
+        title(Lang.t("Ожидаем подтверждение"));
         String req=prefs.getString("req","");
-        text(panel,"Скопируйте заявку и отправьте администратору. Сверьте код заявки.",16,gray,false);
+        text(panel,Lang.t("Скопируйте заявку и отправьте администратору. Сверьте код заявки."),16,gray,false);
         text(panel,enc(hash(req)).substring(0,12),20,ink,true);space(panel,12);
-        button(panel,"Скопировать заявку",()->copy(req));space(panel,22);
-        EditText answer=input(panel,"Вставьте ответ администратора",2300);answer.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        space(panel,12);Button b=button(panel,"Проверить ответ",()->{});
+        button(panel,Lang.t("Скопировать заявку"),()->copy(req));space(panel,22);
+        EditText answer=input(panel,Lang.t("Вставьте ответ администратора"),2300);answer.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        space(panel,12);Button b=button(panel,Lang.t("Проверить ответ"),()->{});
         b.setOnClickListener(v->{
             String token=val(answer);
             String[] root={""};
@@ -189,11 +189,11 @@ public class Gate extends Screen {
                 Member m=new Member(req);
                 root[0]=Identity.open(token,m,Accounts.device().getPrivate())[0];
                 check(!root[0].equals(m.pub));
-            },()->new AlertDialog.Builder(this).setTitle("Сверьте ID с администратором")
+            },()->new AlertDialog.Builder(this).setTitle(Lang.t("Сверьте ID с администратором"))
                 .setMessage(enc(hash(root[0])).substring(0,12))
-                .setPositiveButton("Совпадает",(d,i)->{
+                .setPositiveButton(Lang.t("Совпадает"),(d,i)->{
                     if(active){prefs.edit().putString("token",token).apply();verified();}
-                }).setNegativeButton("Отмена",null).show(),"Ответ не подходит к этой заявке");
+                }).setNegativeButton(Lang.t("Отмена"),null).show(),Lang.t("Ответ не подходит к этой заявке"));
         });
     }
 }

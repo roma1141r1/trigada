@@ -91,7 +91,7 @@ final class Wire {
             crew.clear();crew.putAll(selected);
         }
         String participants(String owner){
-            return "Участники ("+(1+crew.size())+") · "+owner+(crew.isEmpty()?"":", "+String.join(", ",crew.values()));
+            return Lang.t("Участники (")+(1+crew.size())+") · "+owner+(crew.isEmpty()?"":", "+String.join(", ",crew.values()));
         }
         String zone="";
         long extra,overrideFrom,overrideUntil,manualSince,deduct;
@@ -223,7 +223,7 @@ final class Wire {
             return b.toByteArray();
         }
     }
-    static void check(boolean ok)throws IOException{if(!ok)throw new IOException("Формат или объём журнала");}
+    static void check(boolean ok)throws IOException{if(!ok)throw new IOException(Lang.t("Формат или объём журнала"));}
     static Book unpack(byte[] bytes)throws IOException{return decode(bytes,false);}
     static Book decode(byte[] bytes,boolean legacy)throws IOException{
         DataInputStream d=new DataInputStream(new ByteArrayInputStream(bytes));

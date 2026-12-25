@@ -45,7 +45,7 @@ final class Accounts {
             Member old=new Member((String)entry.getValue());
             if(old.req.equals(m.req))continue;
             if(old.login.equals(m.login)||old.name.equalsIgnoreCase(m.name)||old.id.equals(m.id))
-                throw new IllegalArgumentException("Логин, ФИО или телефон уже заняты");
+                throw new IllegalArgumentException(Lang.t("Логин, ФИО или телефон уже заняты"));
         }
         KeyPair pair=device();check(enc(pair.getPublic().getEncoded()).equals(Store.rootText));
         String token=approve(m,pair,Store.group);

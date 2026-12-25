@@ -46,7 +46,7 @@ final class Shift {
         long end=coffeeEnd(now,z);
         if(end<=now)return "";
         long seconds=(end-now+999)/1000;
-        return String.format(Locale.ROOT,"Кофе-тайм   %02d:%02d",seconds/60,seconds%60);
+        return String.format(Locale.ROOT,Lang.t("Кофе-тайм   %02d:%02d"),seconds/60,seconds%60);
     }
     static long workClock(long t,ZoneId z){
         long days=Instant.ofEpochMilli(t).atZone(z).toLocalDate().toEpochDay();
