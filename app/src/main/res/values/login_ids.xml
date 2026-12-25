@@ -1,0 +1,6 @@
+<resources>
+    <item type="id" name="username"/>
+    <item type="id" name="password"/>
+    <item type="id" name="new_username"/>
+    <item type="id" name="new_password"/>
+</resources>
