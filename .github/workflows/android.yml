@@ -1,39 +1,18 @@
 name: Android
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/android.yml']
+    paths: ['app/**', 'gradle/**', 'gradle.properties', 'settings.gradle', 'gradlew', 'test.sh', 'tests/**', '.github/workflows/android.yml']
 permissions:
   contents: read
 jobs:
-  import-source:
-    if: github.repository == 'roma1141r1/trigada' && github.actor == 'roma1141r1'
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Expand verified public Android source once
-        run: |
-          set -eu
-          test ! -e app
-          echo '26022cae473940f5c541a7e8dbd4234ea2e53463b20f5a30ca45d910845e5f71  Trigada-0.30-MIT.zip' | sha256sum -c -
-          unzip -n Trigada-0.30-MIT.zip
-          chmod +x gradlew test.sh
-          git add .gitattributes .gitignore app docs gradle gradle.properties gradlew gradlew.bat settings.gradle test.sh tests
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Publish Trigada Android 0.30 sources and tests under MIT'
-          git push origin HEAD:main
   verify:
-    needs: import-source
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: main
           persist-credentials: false
       - name: Build debug APK with JDK 17
         run: |
