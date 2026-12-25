@@ -1,0 +1,37 @@
+:root{color-scheme:dark;--m:#60ebc5;--dim:#b0c2bf;--line:#2c3c3a}
+*{box-sizing:border-box}
+body{margin:0;background:#0a1212;color:#f4faf8;font:17px/1.55 system-ui,sans-serif}
+main,nav,footer{width:min(1100px,90%);margin:auto}
+a{color:var(--m);text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{color:white}
+nav,footer,.logo,.row{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav,footer{padding:25px 0;font-size:15px}
+nav{border-bottom:1px solid var(--line)}
+.logo{margin-right:auto;font-weight:700;font-size:21px;gap:10px;color:white}
+nav a{text-decoration:none;color:var(--dim)}
+nav a[aria-current],.label{color:var(--m)}
+footer{border-top:1px solid var(--line);margin-top:62px;color:var(--dim)}
+footer span{margin-right:auto}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:6%;padding:85px 0}
+h1,h2,h3,p{margin:0 0 18px}
+h1{font-size:clamp(36px,5.9vw,70px);line-height:1.07;letter-spacing:-.045em}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.025em}
+p,li{color:var(--dim)}
+.label{font-size:13px;letter-spacing:.1em;font-weight:700;text-transform:uppercase}
+.intro{max-width:500px;font-size:19px}
+.mock{background:#101f1e;border:1px solid #34524b;border-radius:24px;padding:30px;box-shadow:0 30px 80px #0005;min-width:0}
+.row{justify-content:space-between;gap:6px;font-size:15px}
+.timer{font-size:clamp(38px,5vw,62px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--m);font-weight:650}
+.track{display:flex;gap:4px;margin:24px 0 8px}
+.track i{height:25px;border-radius:5px;flex:var(--n);background:var(--m)}
+.track .break{background:#ffb980}
+.track .rest{background:#344642}
+small{color:var(--dim);font-size:13px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.features section{border-top:1px solid var(--line);padding-top:22px}
+.features h2{font-size:22px}
+article{max-width:760px;margin:60px auto}
+article h1{font-size:clamp(29px,5.1vw,50px);overflow-wrap:anywhere;hyphens:auto}
+article h2{margin-top:34px;font-size:22px}
+code{color:#e1fef4;overflow-wrap:anywhere}
+@media(max-width:800px){.hero,.features{grid-template-columns:1fr;gap:25px}.hero{padding:42px 0}.mock{padding:22px}.logo{width:100%}nav,footer{gap:12px;row-gap:12px;font-size:14px}article{margin:36px auto}footer{margin-top:32px}.features p{margin:0}}
