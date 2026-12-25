@@ -1,55 +1,59 @@
-# Тригада
+**English** · [Русский](README.ru.md)
 
-**Журнал работ для Android 12+ · версия 0.30 · Java · MIT**
+# Trigada · Тригада
 
-[Сайт](https://roma1141r1.github.io/trigada/) · [Руководство](docs/guide.md) · [Конфиденциальность](https://roma1141r1.github.io/trigada/privacy.html) · [Условия использования](https://roma1141r1.github.io/trigada/terms.html)
+**Crew work log for Android 12+ · 0.31 · Java · MIT**
 
-Приложение для бригад, которые работают на площадках без постоянного интернета. Каждый участник ведёт журнал на своём телефоне. При встрече телефоны обмениваются изменениями по Bluetooth, включая записи, полученные от других коллег.
+[Website](https://roma1141r1.github.io/trigada/index-en.html) · [User guide](docs/guide.md) · [Privacy](https://roma1141r1.github.io/trigada/privacy-en.html) · [Terms](https://roma1141r1.github.io/trigada/terms-en.html)
 
-## Что можно делать
+Trigada keeps a shared work log at sites with unreliable internet. Each crew member records jobs on their phone. Nearby phones exchange updates over Bluetooth, including records relayed by teammates.
 
-- Запускать несколько таймеров, приостанавливать и завершать работы, диктовать название.
-- Назначать участников и вместе редактировать общую работу.
-- Учитывать график вахты, перерывы и ночные работы. Смотреть диаграмму смены.
-- Записывать выезды на кустовые площадки с номером куста.
-- Подключать личный Google Диск для синхронизации зашифрованной копии журнала.
+**Languages** — Russian and English. Trigada starts in Russian on Russian-language phones and in English elsewhere. Switch at sign-in or under **Settings → Language**. Crew members can use different languages in the same log. Job descriptions stay in the language used to enter them.
 
-**Перед установкой**. Самостоятельная сборка подписана другим ключом. Не удаляйте рабочую версию ради установки тестовой. Копии на Диске недостаточно для восстановления доступа после потери ключей. Используйте отдельный телефон или эмулятор.
+## Features
 
-## Сборка
+- Run multiple timers, pause or finish jobs and dictate job titles.
+- Assign teammates and let participants edit and resume shared jobs.
+- Track rotations, breaks and night work. Review a shift on a timeline.
+- Record site visits by well pad number.
+- Optionally sync an encrypted copy of the log to a personal Google Drive account.
 
-Откройте корень проекта в Android Studio. Нужны JDK 17, Android SDK Platform 35 и доступ к Google Maven и Maven Central для первой сборки. Gradle 8.9 загружается через Wrapper, контрольная сумма закреплена в настройках.
+**Before installing**, use an emulator or a spare device for testing. A local build uses a different signing key. Keep your working installation intact. A Drive copy alone cannot restore access after you lose the device keys.
+
+## Build
+
+Open the repository root in Android Studio. Install JDK 17 and Android SDK Platform 35. The first build needs Google Maven and Maven Central. The wrapper downloads Gradle 8.9 and checks its pinned checksum.
 
 ~~~bash
 ./gradlew :app:assembleDebug
 ~~~
 
-Для Windows используйте `gradlew.bat :app:assembleDebug`. Результат находится в `app/build/outputs/apk/debug/app-debug.apk`. Если Android Studio не нашла SDK, задайте путь в локальном `local.properties`.
+On Windows run `gradlew.bat :app:assembleDebug`. Find the APK at `app/build/outputs/apk/debug/app-debug.apk`. If Android Studio cannot locate the SDK, set its path in `local.properties`.
 
-Обмен по Bluetooth работает независимо от Google Drive. Для Drive включите Google Drive API и зарегистрируйте Android-клиент для пакета `ru.brigada.field` и SHA-1 **своего** сертификата из `./gradlew :app:signingReport`. Нужна область доступа `drive.appdata`. [Инструкция Google](https://developer.android.com/identity/authorization).
+Bluetooth works independently of Drive. For cloud sync, enable Google Drive API and register an Android OAuth client for `ru.brigada.field` with your own certificate SHA-1 from `./gradlew :app:signingReport`. The app uses the `drive.appdata` scope. See [Google authorization](https://developer.android.com/identity/authorization).
 
-## Проверка
+## Run tests
 
 ~~~bash
 bash test.sh
 ~~~
 
-В Linux или WSL нужны JDK 17, Bash, curl и sha256sum. Скрипт проверяет SHA-256 библиотеки JSON и запускает 22 тестовые программы с включёнными Java assertions. При наличии отладочного APK тест передачи использует его, в остальных случаях генерирует временный файл. Можно передать путь к APK первым аргументом.
+On Linux or WSL, install JDK 17, Bash, curl and sha256sum. The script verifies the JSON library checksum and runs 23 JVM test programs with assertions enabled. The transfer test uses the debug APK if present or generates a temporary fixture. Pass an APK path as the first argument to test another build.
 
-Тесты проверяют таймеры, расписание, обмен, миграцию, подписи и работу с облачной копией. Вместо реального Bluetooth используются локальные сокеты, ответы Google Drive имитируются. Проверки на двух Android-устройствах описаны в [руководстве](docs/guide.md).
+Tests cover language switching, timers, schedules, sync, migration, signatures and cloud data. Local sockets simulate device links and Drive responses are mocked. See the [two-phone checks](docs/guide.md).
 
-## Структура
+## Project layout
 
-| Путь | Назначение |
+| Path | Contents |
 | --- | --- |
-| [app/src/main/java/ru/brigada/work](app/src/main/java/ru/brigada/work) | Интерфейс, журнал, расписание и обмен |
-| [app/src/main/res](app/src/main/res) | Значки, стили и виджет |
-| [tests](tests) | Тесты JVM и имитация Drive API |
-| [docs](docs) | Руководство и устройство приложения |
-| [SECURITY.md](SECURITY.md) | Ограничения и передача сообщений об уязвимостях |
+| [Java sources](app/src/main/java/ru/brigada/work) | UI, translations, log, scheduling and sync |
+| [Resources](app/src/main/res) | Icons, app labels, styles and widget |
+| [Tests](tests) | JVM tests and Drive API fixtures |
+| [Docs](docs) | User guide and architecture |
+| [Security](SECURITY.md) | Limitations and private reporting |
 
-## Публичная версия и лицензия
+## Public build and license
 
-Исходный код проекта распространяется по [лицензии MIT](LICENSE). При распространении сохраняйте уведомление об авторстве и текст лицензии. Gradle Wrapper распространяется на своих условиях ([Apache 2.0](gradle/LICENSE), [NOTICE](gradle/NOTICE)). Подключаемые библиотеки сохраняют собственные лицензии. Права на сторонние товарные знаки не предоставляются.
+The project code is available under the [MIT license](LICENSE). Retain the copyright and license notices when redistributing. The Gradle Wrapper has its own [Apache 2.0 license](gradle/LICENSE) and [notice](gradle/NOTICE). Dependencies retain their licenses. Third-party trademark rights are excluded.
 
-В публичной версии используются значок проекта, пустое поле названия бригады и демонстрационный табельный номер. Ключи подписи, рабочие журналы и учётные данные не включены.
+The public build uses the project icon, an empty crew name and a sample employee ID. Signing keys, credentials and real logs are excluded.

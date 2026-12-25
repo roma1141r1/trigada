@@ -35,3 +35,7 @@ article h1{font-size:clamp(29px,5.1vw,50px);overflow-wrap:anywhere;hyphens:auto}
 article h2{margin-top:34px;font-size:22px}
 code{color:#e1fef4;overflow-wrap:anywhere}
 @media(max-width:800px){.hero,.features{grid-template-columns:1fr;gap:25px}.hero{padding:42px 0}.mock{padding:22px}.logo{width:100%}nav,footer{gap:12px;row-gap:12px;font-size:14px}article{margin:36px auto}footer{margin-top:32px}.features p{margin:0}}
+
+.lang{border:1px solid #47766b;border-radius:24px;padding:6px 14px;color:var(--m);font-weight:600}
+@media(max-width:800px){nav .logo{width:auto;order:-2}nav .lang{order:-1}nav{justify-content:space-between}nav a:not(.logo,.lang){font-size:13px}}
+@media(max-width:420px){nav a:not(.logo,.lang){font-size:12px}nav{gap:8px}}

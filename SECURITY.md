@@ -1,8 +1,10 @@
-# Безопасность
+**English** · [Русский](SECURITY.ru.md)
 
-В отчёте об ошибке укажите версию приложения, версию Android и шаги воспроизведения на вымышленных данных. Об уязвимостях сообщайте разработчику лично по адресу, указанному на [сайте](https://roma1141r1.github.io/trigada/). Не размещайте в открытых задачах пароли, токены, ключи, заявки, рабочие журналы и скриншоты с персональными данными.
+# Security
 
-- Все участники получают общий журнал, включая ФИО, табельные номера и описания работ. Согласуйте использование личных облачных хранилищ до включения синхронизации.
-- Локальный журнал находится в закрытом каталоге приложения без отдельного шифрования файла. Root-доступ позволяет читать данные. Подпись записи подтверждает ключ устройства. Личность участника проверяет администратор.
-- Облачная копия шифруется. В копии администратора пароль бригады дополнительно защищён ключом устройства. Личные пароли и закрытые ключи в облачную копию не входят. Отключение обмена не удаляет ранее созданные копии.
-- Секреты сборки храните вне репозитория. Не используйте отладочную подпись для рабочих обновлений. Замена ключа влияет на установку обновлений и регистрацию клиента Google.
+Send vulnerability reports privately to the developer using the email on the [website](https://roma1141r1.github.io/trigada/index-en.html). Include the app version, Android version and steps to reproduce with fictional data. Keep passwords, tokens, keys, enrollment requests, work logs and screenshots containing personal data out of public issues.
+
+- All members receive the shared log, including names, employee IDs and job descriptions. Agree on cloud storage with your crew and employer before enabling sync.
+- The local log lives in private app storage without separate file encryption. Root access can expose it. A signature identifies a device key. The administrator verifies the person.
+- The cloud copy is encrypted. The administrator’s crew password has additional protection from a device key. Personal passwords and private keys stay out of cloud copies. Disconnecting sync leaves existing copies in place.
+- Keep build secrets outside the repository. Use a dedicated signing key for production updates. Changing the key affects updates and Google client registration.
