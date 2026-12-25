@@ -1,0 +1,14 @@
+exclude:
+  - app
+  - docs
+  - gradle
+  - tests
+  - gradlew
+  - gradlew.bat
+  - settings.gradle
+  - gradle.properties
+  - test.sh
+  - README.md
+  - SECURITY.md
+  - LICENSE
+  - Trigada-0.30-MIT.zip
