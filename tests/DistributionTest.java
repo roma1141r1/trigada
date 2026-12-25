@@ -9,7 +9,7 @@ import static ru.brigada.work.Wire.*;
 class DistributionTest {
     static KeyPair admin;
     static String secret=code();
-    static File apk=new File(System.getProperty("test.apk","Trigada-0.30.apk"));
+    static File apk=new File(System.getProperty("test.apk","Trigada-0.31.apk"));
     static void run(Socket s,boolean client,boolean sender,File target,boolean invalid)throws Exception{
         try(Socket sock=s){
             sock.setSoTimeout(5000);sock.setTcpNoDelay(true);
