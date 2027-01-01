@@ -81,7 +81,7 @@ public class Gate extends Screen {
     protected void onRestart(){super.onRestart();if(prefs.contains("req"))home();}
     void title(String s){
         panel.removeAllViews();space(panel,30);
-        text(panel,Lang.t("ТРИГАДА   /   0.31"),14,green,true);space(panel,12);
+        text(panel,Lang.t("ТРИГАДА   /   0.32"),14,green,true);space(panel,12);
         text(panel,s,27,ink,true);space(panel,16);
     }
     interface Work {void run()throws Exception;}

@@ -21,6 +21,14 @@ final class Wire {
         final List<Shared.Edit> edits=new ArrayList<>();
         ArrayList<Job> jobs=new ArrayList<>();
         Person(String i,String n,long r,long t){id=i;name=n;rev=r;at=t;}
+        boolean customHours(){
+            for(Job j:jobs){
+                if(!j.hours().standard())return true;
+                for(Mark m:j.marks)if(!Hours.of(m.cycle).standard())return true;
+            }
+            for(Shared.Edit e:edits)if(!Hours.of(e.schedule).standard())return true;
+            return false;
+        }
         boolean hasCalendar(){
             for(Job j:jobs){
                 if(j.rotation!=null&&j.rotation.monthly())return true;
@@ -49,7 +57,7 @@ final class Wire {
             jobs.add(0,new Job(title,now,0));rev++;at=now;
         }
         void planCoffee(String title,long now,long start,ZoneId zone,Rotation cycle,Map<String,String> selected)throws IOException{
-            check(start>now&&Shift.coffeeEnd(now,zone)==start&&cycle.working(start,zone));
+            check(start>now&&cycle.hours.coffeeEnd(now,zone)==start&&cycle.working(start,zone));
             Job j=new Job(title,start,0);
             check(!title.trim().isEmpty()&&title.length()<=160);
             j.zone=zone.getId();j.setRotation(cycle,start);j.assign(id,selected);
@@ -72,11 +80,11 @@ final class Wire {
         void write(DataOutputStream d)throws IOException{
             d.writeLong(at);d.writeBoolean(hold);d.writeLong(coffeeEnd);
             d.writeBoolean(cycle!=null);
-            if(cycle!=null){d.writeLong(cycle.anchor);d.writeInt(cycle.work);d.writeInt(cycle.rest);}
+            if(cycle!=null){cycle.write(d);}
         }
         static Mark read(DataInputStream d)throws IOException{
             long at=d.readLong();boolean hold=d.readBoolean();long until=d.readLong();
-            Rotation cycle=d.readBoolean()?new Rotation(d.readLong(),d.readInt(),d.readInt()):null;
+            Rotation cycle=d.readBoolean()?Rotation.read(d):null;
             return new Mark(at,hold,until,cycle);
         }
     }
@@ -111,28 +119,32 @@ final class Wire {
             if(overrideFrom>=begin&&overrideUntil>overrideFrom)mark(overrideFrom);
             if(manualSince!=0)mark(manualSince);
         }
+        Hours hours(){return Hours.of(rotation);}
         boolean off(long t){return rotation!=null&&!rotation.working(t,zoneId());}
         long work(long t){return rotation==null?Shift.workClock(t,zoneId()):rotation.clock(t,zoneId());}
         void setRotation(Rotation r,long t){
             if(end!=0)return;
-            if(rotation!=null&&rotation.anchor==r.anchor&&rotation.work==r.work&&rotation.rest==r.rest)return;
+            if(rotation!=null&&rotation.anchor==r.anchor&&rotation.work==r.work&&rotation.rest==r.rest&&rotation.hours.start==r.hours.start&&rotation.hours.end==r.hours.end)return;
             history(t);long before=counted(t);
             checkpoint=Math.max(begin,t);carried=before;rotation=r;
             extra=deduct=0;
             if(manualSince!=0)manualSince=checkpoint;
             if(overrideUntil>t&&!off(t)){
                 overrideFrom=t;
-                if(Shift.night(Shift.phase(t,zoneId())))overrideUntil=Math.min(overrideUntil,Shift.nightEnd(t,zoneId(),r));
+                if(hours().phase(t,zoneId())%2==1)overrideFrom=overrideUntil=0;
+                else if(Shift.night(hours().phase(t,zoneId())))overrideUntil=Math.min(overrideUntil,Shift.nightEnd(t,zoneId(),r));
+                else if(hours().coffeeEnd(t,zoneId())>0)overrideUntil=Math.min(overrideUntil,hours().coffeeEnd(t,zoneId()));
+                else overrideFrom=overrideUntil=0;
             }
             else overrideFrom=overrideUntil=0;
             mark(t);
         }
         ZoneId zoneId(){return zone.isEmpty()?ZoneId.systemDefault():ZoneId.of(zone);}
         boolean paused(long t){
-            return end==0&&(t<begin||off(t)||manualSince!=0||(!zone.isEmpty()&&Shift.phase(t,zoneId())%2==0&&!(overrideFrom<=t&&t<overrideUntil)));
+            return end==0&&(t<begin||off(t)||manualSince!=0||(!zone.isEmpty()&&hours().phase(t,zoneId())%2==0&&!(overrideFrom<=t&&t<overrideUntil)));
         }
         void afterCoffee(long now){
-            if(!paused(now)||now<begin||off(now)||Shift.coffeeEnd(now,zoneId())==0)throw new IllegalStateException();
+            if(!paused(now)||now<begin||off(now)||hours().coffeeEnd(now,zoneId())==0)throw new IllegalStateException();
             if(manualSince==0)return;
             history(now);
             deduct+=Math.max(0,work(now)-work(manualSince));
@@ -146,7 +158,7 @@ final class Wire {
                 extra+=overtime(now);overrideFrom=overrideUntil=0;
                 manualSince=now;
             }else{
-                boolean coffee=Shift.coffee(Shift.phase(now,zoneId()));
+                boolean coffee=Shift.coffee(hours().phase(now,zoneId()));
                 if(coffee&&!coffeeConfirmed)throw new IllegalStateException();
                 if(manualSince!=0){
                     deduct+=Math.max(0,work(now)-work(manualSince));
@@ -165,7 +177,7 @@ final class Wire {
             extra+=overtime(now);overrideFrom=now;overrideUntil=until;mark(now);
         }
         void resumeCoffee(long now){
-            long until=Shift.coffeeEnd(now,zoneId());
+            long until=hours().coffeeEnd(now,zoneId());
             if(off(now)||until==0||manualSince!=0||!paused(now))throw new IllegalStateException();
             history(now);extra+=overtime(now);overrideFrom=now;overrideUntil=until;mark(now);
         }
@@ -213,7 +225,7 @@ final class Wire {
                     }
                     d.writeLong(j.zone.isEmpty()?j.begin:-j.begin);d.writeLong(j.rotation==null?j.end:~j.end);
                     if(j.rotation!=null){
-                        d.writeLong(j.rotation.anchor);d.writeInt(j.rotation.work);d.writeInt(j.rotation.rest);
+                        j.rotation.write(d);
                         d.writeLong(j.checkpoint);d.writeLong(j.carried);
                     }
                     if(!j.zone.isEmpty()){d.writeUTF(j.zone);boolean extended=j.manualSince!=0||j.deduct!=0;
@@ -261,7 +273,7 @@ final class Wire {
                 j.end=d.readLong();
                 if(j.begin<0&&!legacy){
                     if(j.end<0){
-                        j.end=~j.end;j.rotation=new Rotation(d.readLong(),d.readInt(),d.readInt());
+                        j.end=~j.end;j.rotation=Rotation.read(d);
                         j.checkpoint=d.readLong();j.carried=d.readLong();
                         check(j.checkpoint>=-j.begin&&j.carried>=0);
                     }
@@ -309,7 +321,7 @@ final class Wire {
         byte[] versions(Book b)throws IOException{
             ByteArrayOutputStream buffer=new ByteArrayOutputStream();
             DataOutputStream d=new DataOutputStream(buffer);
-            d.writeUTF(CREW);d.writeLong(6);
+            d.writeUTF(CREW);d.writeLong(7);
             if(localVersion!=0){d.writeUTF(Distribution.FEATURE);d.writeLong(localVersion);}
             for(Person p:b.values()){d.writeUTF(p.id);d.writeLong(p.rev);}
             return buffer.toByteArray();
@@ -317,14 +329,15 @@ final class Wire {
         Book delta(Book b,byte[] versions)throws IOException{
             Book diff=new Book();diff.putAll(b);
             DataInputStream d=new DataInputStream(new ByteArrayInputStream(versions));
-            boolean numbers=false,supportsCrew=false,calendar=false,shared=false,timers=false,plans=false;
+            boolean custom=false,numbers=false,supportsCrew=false,calendar=false,shared=false,timers=false,plans=false;
             while(d.available()>0){
                 String id=d.readUTF();long rev=d.readLong();
-                if(id.equals(CREW)){supportsCrew=true;calendar=rev>=2;shared=rev>=3;timers=rev>=4;plans=rev>=5;numbers=rev>=6;continue;}
+                if(id.equals(CREW)){supportsCrew=true;calendar=rev>=2;shared=rev>=3;timers=rev>=4;plans=rev>=5;custom=rev>=7;numbers=rev>=6;continue;}
                 if(id.equals(Distribution.FEATURE)){peerVersion=rev;continue;}
                 Person p=b.get(id);if(p!=null&&p.rev<=rev)diff.remove(id);
             }
             // Keep signed records intact. Older clients can still receive the APK.
+            if(!custom)diff.values().removeIf(Person::customHours);
             if(!numbers)diff.values().removeIf(p->!p.staff.isEmpty());
             if(!supportsCrew)diff.values().removeIf(Person::hasCrew);
             if(!calendar)diff.values().removeIf(Person::hasCalendar);

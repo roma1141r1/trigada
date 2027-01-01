@@ -5,7 +5,7 @@ import static ru.brigada.work.Wire.*;
 final class WorkIcon {
     // Match word stems, prioritizing the equipment over a general verb.
     private static final String[][] rules={
-        {"📅","planning","briefing","meeting","планирован","планерк","планерка","наряд","инструктаж","совещан","пятиминут","план:"},
+        {"📅","планер","planning","briefing","meeting","планирован","планерк","планерка","наряд","инструктаж","совещан","пятиминут","план:"},
         {"🙈","slacking","проебыва","проеб:"},
         {"🍽️","lunch","breakfast","dinner","обед","завтрак","ужин","перекус","столовая"},
         {"😴","resting","sleeping","отдыха","отдых:","сплю:","сон:"},

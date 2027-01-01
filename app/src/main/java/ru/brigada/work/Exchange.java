@@ -12,7 +12,7 @@ public class Exchange extends BroadcastReceiver {
     }
     static boolean admin(Context c){return Accounts.prefs(c).contains("admin");}
     static String hours(Context c){
-        return admin(c)?Lang.t("Круглосуточно на вахте"):Lang.t("08:00–18:00 и во время ночной работы");
+        return admin(c)?Lang.t("Круглосуточно на вахте"):Hours.local.range()+(Lang.english?" and during night work":" и во время ночной работы");
     }
     static boolean due(Context c){
         synchronized(Store.class){
@@ -46,6 +46,13 @@ public class Exchange extends BroadcastReceiver {
         Rotation cycle=Roster.get(c);
         long now=System.currentTimeMillis();ZoneId zone=ZoneId.systemDefault();
         alarm(c,1,cycle.next(now,0,0,zone));alarm(c,2,cycle.next(now,Shift.events.length-1,0,zone));
+        int brief=Accounts.prefs(c).getInt("briefMinute",-1);
+        if(brief>=0){
+            LocalDate day=LocalDate.now(zone);
+            if(Shift.at(day,brief,zone)<=now)day=day.plusDays(1);
+            if(!cycle.working(day))day=cycle.change(day);
+            alarm(c,6,Shift.at(day,brief,zone));
+        }else alarm(c,6,0);
         if(cycle.working(LocalDate.now()))apply(c);
     }
     static void apply(Context c){

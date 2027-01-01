@@ -32,7 +32,7 @@ public final class Duty extends Service {
     private void display(String text,boolean ble){
         int type=Build.VERSION.SDK_INT>=34?ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE:0;
         if(ble)type|=ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
-        String label=Lang.t(Shift.label[Shift.now()]);
+        String label=Hours.local.status();
         int count=joined?CountWidget.active():0;
         if(count>0&&Shift.night(Shift.now()))label=Lang.t("Ночная работа");
         if(type==prevType&&count==prevCount&&(label+text).equals(previous))return;
@@ -86,7 +86,7 @@ public final class Duty extends Service {
             boolean bluetooth=due&&allowed&&Exchange.bluetooth(this);
             if(!bluetooth){
                 closeRadio();retryAt=0;
-                Store.status=!due?Lang.t("Обмен с 08:00 или при ночной работе"):!allowed?Lang.t("Нет доступа к Bluetooth"):Lang.t("Включите Bluetooth");
+                Store.status=!due?(Lang.english?"Sync from ":"Обмен с ")+Hours.fmt(Hours.local.start):!allowed?Lang.t("Нет доступа к Bluetooth"):Lang.t("Включите Bluetooth");
             }else{
                 long now=SystemClock.elapsedRealtime();
                 if(radio!=null&&radio.dead){radio=null;retryAt=now+30000;}

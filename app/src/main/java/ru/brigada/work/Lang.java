@@ -7,6 +7,7 @@ final class Lang {
         if(!english)return s;
         if(s.startsWith(Trip.LABEL+" №"))return t(Trip.LABEL)+s.substring(Trip.LABEL.length());
         switch(s){
+            case "Планёрка":return "Shift briefing";
             case IdleRules.DEFAULT: case "Проебываюсь": case "Пью кофе": case "Отдыхаю": return t(s);
             default: return s;
         }
@@ -120,7 +121,7 @@ final class Lang {
             case "При следующем входе Android предложит отпечаток или другую надёжную биометрию телефона. Подойдёт любой зарегистрированный на телефоне отпечаток. Вход по паролю останется доступен.": return "Next time Android will offer a fingerprint or another strong biometric. Any fingerprint enrolled on this phone will work. You can still use your password.";
             case "Не сейчас": return "Not now";
             case "Включить": return "Enable";
-            case "ТРИГАДА   /   0.31": return "TRIGADA   /   0.31";
+            case "ТРИГАДА   /   0.32": return "TRIGADA   /   0.32";
             case "Проверка…": return "Checking…";
             case "Начало работы": return "Get started";
             case "Для перехода с 0.25 администратор переносит журнал, сотрудники выбирают «Найти бригаду».": return "To migrate from 0.25, the administrator imports the log and crew members select “Find crew”.";
@@ -208,7 +209,7 @@ final class Lang {
             case "Счётчик на значке": return "App icon badge";
             case "Только работы с запущенным таймером": return "Only jobs with running timers";
             case "Обновление по Bluetooth": return "Bluetooth updates";
-            case "Тригада 0.31 · передача APK": return "Trigada 0.31 · APK transfer";
+            case "Тригада 0.32 · передача APK": return "Trigada 0.32 · APK transfer";
             case "Разрешения": return "Permissions";
             case "Работа в фоне": return "Background service";
             case "Отключена на межвахте": return "Off between rotations";
@@ -250,7 +251,7 @@ final class Lang {
             case "Батарея": return "Battery";
             case "Сотрудники с приложением «Тригада Выезд» от версии 0.28 автоматически получат более новую версию с этого телефона при обмене. Для первой установки отправьте APK через меню «Поделиться».": return "Crew members using Trigada Field 0.28 or later will receive newer versions from this phone during sync. For first-time installs, share the APK.";
             case "При встрече с администратором новая версия скачивается автоматически. Установку подтверждаете вы.": return "New versions download automatically when the administrator is nearby. You confirm installation.";
-            case "Тригада 0.31": return "Trigada 0.31";
+            case "Тригада 0.32": return "Trigada 0.32";
             case "Обновление готово к установке": return "Update ready to install";
             case "Поделиться APK": return "Share APK";
             case "Передать Тригаду": return "Share Trigada";

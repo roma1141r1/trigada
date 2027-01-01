@@ -139,9 +139,10 @@ public class Main extends Screen {
         option(panel,Lang.t("Профиль"),Store.me.name,()->{a.dismiss();profile();});
         if(Store.pref.contains("admin"))option(panel,Lang.t("Восстановить пароли"),Lang.t("Личный и пароль бригады"),()->{a.dismiss();adminAccess.resetBoth();});
         option(panel,Lang.t("Моя вахта"),Roster.info(this),()->{a.dismiss();rotationSettings();});
+        option(panel,ScheduleDialog.label(),ScheduleDialog.summary(),()->{a.dismiss();ScheduleDialog.show(this);});
         option(panel,Lang.t("Смена и напоминания"),alerts.getText().toString().replace("  ›",""),()->{a.dismiss();alertSettings();});
         option(panel,Lang.t("Счётчик на значке"),Lang.t("Только работы с запущенным таймером"),()->{a.dismiss();badgeOptions();});
-        option(panel,Lang.t("Обновление по Bluetooth"),Lang.t("Тригада 0.31 · передача APK"),()->{a.dismiss();updateOptions();});
+        option(panel,Lang.t("Обновление по Bluetooth"),Lang.t("Тригада 0.32 · передача APK"),()->{a.dismiss();updateOptions();});
         option(panel,Lang.t("Разрешения"),Setup.summary(this),()->{a.dismiss();startActivity(new Intent(this,Setup.class));});
         option(panel,Lang.t("Работа в фоне"),!Roster.working(this)?Lang.t("Отключена на межвахте"):Duty.instance==null?Lang.t("Проверить службу"):Lang.t("Служба запущена"),()->{a.dismiss();backgroundInfo();});
         option(panel,"Bluetooth",Exchange.hours(this),()->{a.dismiss();radioSettings();});
@@ -193,14 +194,14 @@ public class Main extends Screen {
         EditText on=input(days,"30",3);on.setInputType(2);on.setText(r.monthly()?"30":""+r.work);
         text(days,Lang.t("Дней отдыха подряд"),14,gray,false);
         EditText off=input(days,"30",3);off.setInputType(2);off.setText(r.monthly()?"30":""+r.rest);
-        text(panel,Lang.t("График действует на этом телефоне. На межвахте обмен выключен. Автозапуск в ")+(Exchange.admin(this)?"00:00":"07:50")+Lang.t(" первого рабочего дня."),14,gray,false);
+        text(panel,Lang.t("График действует на этом телефоне. На межвахте обмен выключен. Автозапуск в ")+(Exchange.admin(this)?"00:00":Hours.fmt(Math.max(0,Hours.local.start-10)))+Lang.t(" первого рабочего дня."),14,gray,false);
         AlertDialog dialog=new AlertDialog.Builder(this).setTitle(Lang.t("Моя вахта")).setView(scroll)
             .setNegativeButton(Lang.t("Отмена"),null).setPositiveButton(Lang.t("Сохранить"),null).create();
         dialog.show();
         dialog.getButton(-1).setOnClickListener(v->{
             try{
                 Rotation next=months.isChecked()?new Rotation(anchor[0].toEpochDay(),0,0):new Rotation(anchor[0].toEpochDay(),Integer.parseInt(val(on)),Integer.parseInt(val(off)));
-                Store.rotation(next);
+                Store.rotation(next.withHours(Hours.local));
                 dialog.dismiss();Exchange.schedule(this);updateAlerts();refresh();
                 toast(Roster.info(this));
             }catch(IllegalArgumentException e){toast(Lang.t("Укажите от 1 до 366 дней"));}
@@ -229,7 +230,7 @@ public class Main extends Screen {
         boolean owner=Store.me.pub.equals(Store.rootText)&&Store.pref.contains("admin");
         boolean pending=Updates.ready(this).isFile();
         String hint=owner?Lang.t("Сотрудники с приложением «Тригада Выезд» от версии 0.28 автоматически получат более новую версию с этого телефона при обмене. Для первой установки отправьте APK через меню «Поделиться»."):Lang.t("При встрече с администратором новая версия скачивается автоматически. Установку подтверждаете вы.");
-        AlertDialog.Builder d=new AlertDialog.Builder(this).setTitle(Lang.t("Тригада 0.31"))
+        AlertDialog.Builder d=new AlertDialog.Builder(this).setTitle(Lang.t("Тригада 0.32"))
             .setMessage(hint+"\n\n"+(pending?Lang.t("Обновление готово к установке"):Updates.state))
             .setNegativeButton(Lang.t("Закрыть"),null);
         if(pending)d.setPositiveButton(Lang.t("Установить"),(x,i)->startActivity(new Intent(this,Install.class)));
@@ -393,7 +394,7 @@ public class Main extends Screen {
         CheckBox night=new CheckBox(this);
         if(Shift.night(phase)){
             night.setText(Lang.t("Работать ночью"));night.setTextColor(ink);l.addView(night);
-            text(l,Lang.t("Без галочки таймер начнётся в 08:00 ближайшей смены."),14,gray,false);
+            text(l,(Lang.english?"Otherwise the next shift starts at ":"Без галочки таймер стартует в следующую смену в ")+Hours.fmt(Hours.local.start),14,gray,false);
         }else if(auto)text(l,Lang.t("Таймер запустится в рабочее время."),14,gray,false);
         Map<String,String> chosen=new LinkedHashMap<>();
         participants(l,chosen,Store.book.get(Store.id));
@@ -406,7 +407,7 @@ public class Main extends Screen {
     void alertSettings(){
         boolean on=Reminders.enabled(this);
         new AlertDialog.Builder(this).setTitle(Lang.t("Смена и напоминания"))
-            .setMessage(Lang.t("Работа каждый день с 08:00 до 18:00\nКофе 10:00–10:30, 15:00–15:30 и 17:00–17:30\nОбед 12:00–13:30\n\nНачало и конец смены и кофе-таймов\nЗа 5 минут — короткая вибрация\nЗа минуту — звонок будильника\n\nРазрешите уведомления и точные будильники. Ближайший звонок будет виден в системе."))
+            .setMessage(Lang.t("Работа каждый день с 08:00 до 18:00\nКофе 10:00–10:30, 15:00–15:30 и 17:00–17:30\nОбед 12:00–13:30\n\nНачало и конец смены и кофе-таймов\nЗа 5 минут — короткая вибрация\nЗа минуту — звонок будильника\n\nРазрешите уведомления и точные будильники. Ближайший звонок будет виден в системе.").replace("08:00",Hours.fmt(Hours.local.start)).replace("18:00",Hours.fmt(Hours.local.end)))
             .setPositiveButton(on?Lang.t("Настроить"):Lang.t("Включить"),(d,i)->{
                 Store.pref.edit().putBoolean("alerts",true).apply();configure();
             }).setNeutralButton(Lang.t("Отключить"),(d,i)->{
@@ -571,7 +572,7 @@ public class Main extends Screen {
     String status(Job j){
         long t=System.currentTimeMillis();
         if(j.end==0&&t<j.begin)return Lang.t("Запланировано");
-        if(!j.paused(t)&&Shift.night(Shift.phase(t,j.zoneId())))return Lang.t("Ночная работа");
+        if(!j.paused(t)&&Shift.night(j.hours().phase(t,j.zoneId())))return Lang.t("Ночная работа");
         return j.off(t)?Lang.t("Межвахта"):j.manualSince!=0?Lang.t("Ручная пауза"):j.paused(System.currentTimeMillis())?Lang.t("Пауза по графику"):Lang.t("Работа идёт");
     }
     void control(Shared.Entry entry,int action){
@@ -614,13 +615,13 @@ public class Main extends Screen {
                 }).show(),false);
             return;
         }
-        boolean coffeeTime=Shift.coffee(Shift.phase(now,j.zoneId()));
+        boolean coffeeTime=Shift.coffee(j.hours().phase(now,j.zoneId()));
         boolean resume=j.manualSince!=0||(paused&&coffeeTime);
-        boolean night=paused&&Shift.night(Shift.phase(now,j.zoneId()));
+        boolean night=paused&&Shift.night(j.hours().phase(now,j.zoneId()));
         Button pause=compact(line,night?Lang.t("Работать ночью"):resume?Lang.t("Возобновить"):Lang.t("Приостановить"),()->{
             if(night)control(entry,Shared.NIGHT);
-            else if(resume&&Shift.coffee(Shift.phase(System.currentTimeMillis(),j.zoneId())))
-                coffee(Shift.coffeeEnd(System.currentTimeMillis(),j.zoneId()),()->control(entry,Shared.COFFEE),()->{
+            else if(resume&&Shift.coffee(j.hours().phase(System.currentTimeMillis(),j.zoneId())))
+                coffee(j.hours().coffeeEnd(System.currentTimeMillis(),j.zoneId()),()->control(entry,Shared.COFFEE),()->{
                     if(j.manualSince!=0)control(entry,Shared.PLAN);
                     else toast(Lang.t("Работа возобновится после кофе-тайма"));
                 });
@@ -676,7 +677,7 @@ public class Main extends Screen {
             if(planned>0)state.setText((count==0?"":state.getText()+"  ·  ")+Lang.t("Запланировано · ")+planned);
             boolean working=Roster.working(this);
             if(!working)state.setText(Lang.t("Межвахта"));
-            shift.setText((working?(active>0&&Shift.night(Shift.now())?Lang.t("Ночная работа"):Lang.t(Shift.label[Shift.now()]))+"  ·  ":"")+Roster.info(this)+"  ›");
+            shift.setText((working?(active>0&&Shift.night(Shift.now())?Lang.t("Ночная работа"):Hours.local.status())+"  ·  ":"")+Roster.info(this)+"  ›");
             action.setVisibility(working?View.VISIBLE:View.GONE);
             microphone.setVisibility(action.getVisibility());
             state.setTextColor(count==0?green:orange);
@@ -743,7 +744,7 @@ public class Main extends Screen {
         showIdle();
         if(chart!=null)chart.refresh();
         boolean due=Exchange.due(Main.this);
-        String message=!Exchange.allowed(Main.this)?Lang.t("Разрешить Bluetooth  ›"):!due?Lang.t("Bluetooth · с 08:00"):Store.status;
+        String message=!Exchange.allowed(Main.this)?Lang.t("Разрешить Bluetooth  ›"):!due?"Bluetooth · "+Hours.fmt(Hours.local.start):Store.status;
         radio.setText(!Roster.working(Main.this)?Lang.t("Фоновая работа выключена · ")+Roster.info(Main.this):message+(!Reminders.precise(Main.this)?Lang.t("\nРазрешить будильники  ›"):Store.last>0?Lang.t("\nОбмен ")+date(Store.last):""));
         h.postDelayed(this,Roster.working(Main.this)?1000-System.currentTimeMillis()%1000:60000-System.currentTimeMillis()%60000);
     }};

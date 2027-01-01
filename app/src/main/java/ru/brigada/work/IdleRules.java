@@ -5,13 +5,13 @@ final class IdleRules {
     static final long WAIT=300000L;
     static final String DEFAULT="Планирование рабочего времени";
     static long until(long now,ZoneId z,Rotation r){
-        int phase=Shift.phase(now,z);
+        int phase=r.hours.phase(now,z);
         if((phase&1)==0||!r.working(now,z))return 0;
         LocalDate day=Instant.ofEpochMilli(now).atZone(z).toLocalDate();
-        return Shift.at(day,day.isBefore(Shift.THIRD)&&phase==7?1080:Shift.edges[phase],z);
+        return Shift.at(day,r.hours.boundary(phase,day.isBefore(Shift.THIRD)),z);
     }
     static long afterCoffee(Person p,long now,ZoneId z,Rotation r,long pending){
-        if(pending<=0||now<pending||Shift.coffeeEnd(pending-1,z)!=pending)return 0;
+        if(pending<=0||now<pending||r.hours.coffeeEnd(pending-1,z)!=pending)return 0;
         long end=until(now,z,r);
         if(end==0||end!=until(pending,z,r)||p.activeCount(now)!=0)return 0;
         return pending;

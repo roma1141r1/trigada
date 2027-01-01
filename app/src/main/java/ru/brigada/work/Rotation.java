@@ -7,7 +7,24 @@ final class Rotation {
     static final DateTimeFormatter FORMAT=DateTimeFormatter.ofPattern("dd.MM.yyyy");
     final long anchor;
     final int work,rest;
-    Rotation(long start,int on,int off){
+    final Hours hours;
+    Rotation(long start,int on,int off){this(start,on,off,Hours.DEFAULT);}
+    Rotation withHours(Hours h){return new Rotation(anchor,work,rest,h);}
+    void write(java.io.DataOutputStream d)throws java.io.IOException{
+        d.writeLong(anchor);
+        if(!hours.standard()){
+            d.writeInt(-32);d.writeInt(hours.start);d.writeInt(hours.end);
+        }
+        d.writeInt(work);d.writeInt(rest);
+    }
+    static Rotation read(java.io.DataInputStream d)throws java.io.IOException{
+        long a=d.readLong();int on=d.readInt();
+        if(on!=-32)return new Rotation(a,on,d.readInt());
+        Hours h=new Hours(d.readInt(),d.readInt());
+        return new Rotation(a,d.readInt(),d.readInt(),h);
+    }
+    Rotation(long start,int on,int off,Hours h){
+        hours=h;
         if((!(on==0&&off==0)&&(on<1||on>366||off<1||off>366))||Math.abs((double)start)>3650000)throw new IllegalArgumentException();
         anchor=start;work=on;rest=off;
     }
@@ -70,7 +87,7 @@ final class Rotation {
     }
     long next(long now,int event,int lead,ZoneId z){
         LocalDate date=Instant.ofEpochMilli(now).atZone(z).toLocalDate();
-        int minute=Shift.events[event]-lead;
+        int minute=hours.event(event)-lead;
         if(Shift.at(date,minute,z)<=now)date=date.plusDays(1);
         if(!working(date))date=change(date);
         return Shift.at(date,minute,z);
@@ -84,6 +101,6 @@ final class Rotation {
         LocalDate d=Instant.ofEpochMilli(t).atZone(zone).toLocalDate();
         long days=workedDays(d);
         long newDays=d.isAfter(Shift.THIRD)?days-workedDays(Shift.THIRD):0;
-        return days*Shift.OLD_DAY-newDays*Shift.BREAK+(working(d)?Shift.today(t,zone):0);
+        return days*hours.oldLength-newDays*(hours.oldLength-hours.length)+(working(d)?hours.today(t,zone):0);
     }
 }

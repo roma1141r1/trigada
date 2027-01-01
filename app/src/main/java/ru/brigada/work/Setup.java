@@ -68,7 +68,7 @@ public class Setup extends Screen {
             return;
         }
         text(panel,Lang.t(labels[step]),25,ink,true);space(panel,10);
-        text(panel,Lang.t(reasons[step]),16,gray,false);space(panel,20);
+        text(panel,Lang.t(reasons[step]).replace("07:50",Hours.fmt(Math.max(0,Hours.local.start-10))),16,gray,false);space(panel,20);
         final int current=step;
         button(panel,Lang.t("Разрешить"),this::ask);
         space(panel,10);

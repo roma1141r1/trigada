@@ -42,7 +42,7 @@ final class Timeline {
                 Row night=new Row(j);
                 for(int i=0;i<j.marks.size();i++){
                     Mark m=j.marks.get(i);
-                    if(m.hold||m.coffeeEnd<=midnight||!Shift.night(Shift.phase(m.at,z)))continue;
+                    if(m.hold||m.coffeeEnd<=midnight||!Shift.night(Hours.of(m.cycle).phase(m.at,z)))continue;
                     long left=Math.max(midnight,m.at),right=Math.min(limit,m.coffeeEnd);
                     if(i+1<j.marks.size())right=Math.min(right,j.marks.get(i+1).at);
                     if(right>left){
@@ -52,7 +52,7 @@ final class Timeline {
                 }
                 if(night.worked>0)nights.add(night);
             }
-            long start=Shift.at(day,480,z),end=Shift.at(day,1080,z);
+            long start=midnight,end=Shift.at(day.plusDays(1),0,z);
             long a=Math.max(j.begin,start),b=Math.min(j.end==0?now:j.end,end);
             if(a>=b)continue;
             Row row=slice(j,day,a,b,z);
@@ -91,6 +91,10 @@ final class Timeline {
         TreeSet<Long> cuts=new TreeSet<>();cuts.add(a);cuts.add(b);
         for(int minute:Shift.edges){long x=Shift.at(day,minute,zone);if(x>a&&x<b)cuts.add(x);}
         for(Mark m:changes){
+            Hours h=Hours.of(m.cycle);
+            long from=Shift.at(day,h.start,zone),to=Shift.at(day,h.end,zone);
+            if(from>a&&from<b)cuts.add(from);
+            if(to>a&&to<b)cuts.add(to);
             if(m.at>a&&m.at<b)cuts.add(m.at);
             if(m.coffeeEnd>a&&m.coffeeEnd<b)cuts.add(m.coffeeEnd);
         }
@@ -98,7 +102,8 @@ final class Timeline {
         for(long right:cuts){
             if(right==left)continue;
             while(pos<changes.size()&&changes.get(pos).at<=left)current=changes.get(pos++);
-            int phase=Shift.phase(left,zone);
+            int phase=(current==null?j.hours():Hours.of(current.cycle)).phase(left,zone);
+            if(Shift.night(phase)){left=right;continue;}
             if(current==null)row.add(left,right,UNKNOWN);
             else if(current.cycle==null||current.cycle.working(day)){
                 int kind=phase==4?LUNCH:Shift.coffee(phase)?

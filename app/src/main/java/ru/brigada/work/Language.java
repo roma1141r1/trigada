@@ -8,6 +8,7 @@ public final class Language extends Application {
     private static final String[] codes={"auto","ru","en"};
     public void onCreate(){
         super.onCreate();
+        Hours.local=Roster.get(this).hours;
         apply(getResources().getConfiguration());
     }
     public void onConfigurationChanged(Configuration c){

@@ -36,6 +36,19 @@ final class Idle {
             long now=System.currentTimeMillis();
             ZoneId z=ZoneId.systemDefault();Rotation r=Roster.get(c);
             long marker=Store.pref.getLong("idleJob",0);
+            int brief=Store.pref.getInt("briefMinute",-1);
+            if(brief>=0){
+                long when=Briefing.due(Store.book.get(Store.id),r,z,now,brief,
+                    Store.pref.getLong("briefEnabled",0),Store.pref.getLong("briefLast",Long.MIN_VALUE));
+                if(when!=0){
+                    Book copy=Store.snapshot();
+                    Briefing.begin(copy.get(Store.id),r,z,when,marker);
+                    Store.save(copy);
+                    Store.pref.edit().putLong("briefLast",Instant.ofEpochMilli(when).atZone(z).toLocalDate().toEpochDay())
+                        .remove("idleJob").remove("idleDeadline").remove("coffeeResume").apply();
+                    marker=0;
+                }
+            }
             long pending=Store.pref.getLong("coffeeResume",0);
             long coffeeEnd=r.working(now,z)?Shift.coffeeEnd(now,z):0;
             Wire.Person p=Shared.involved(Store.book,Store.id);

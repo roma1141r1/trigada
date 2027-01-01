@@ -20,7 +20,7 @@ final class Shared {
             d.writeUTF(owner);d.writeInt(number);d.writeLong(begin);d.writeLong(stamp);d.writeUTF(title);
             if(action!=0){
                 d.writeInt(-action);
-                if(action==ROSTER){d.writeLong(schedule.anchor);d.writeInt(schedule.work);d.writeInt(schedule.rest);}
+                if(action==ROSTER){schedule.write(d);}
                 return;
             }
             d.writeInt(changes.size());
@@ -36,7 +36,7 @@ final class Shared {
                 x.action=-count;
                 if(x.action==ROSTER){
                     check(editor.equals(x.owner));
-                    x.schedule=new Rotation(d.readLong(),d.readInt(),d.readInt());
+                    x.schedule=Rotation.read(d);
                 }
                 return x;
             }
@@ -54,7 +54,7 @@ final class Shared {
             return j.begin==begin?j:null;
         }
         boolean applyTimer(Job j){
-            if(action==FINISH&&j.end==0&&stamp<j.begin&&Shift.coffeeEnd(stamp,j.zoneId())==j.begin){
+            if(action==FINISH&&j.end==0&&stamp<j.begin&&j.hours().coffeeEnd(stamp,j.zoneId())==j.begin){
                 j.end=j.begin;return true;
             }
             if(j.end!=0||stamp<j.begin||stamp<j.checkpoint||
@@ -65,7 +65,7 @@ final class Shared {
                 j.setRotation(schedule,stamp);return true;
             }
             if(j.off(stamp)||j.zone.isEmpty())return false;
-            int phase=Shift.phase(stamp,j.zoneId());
+            int phase=j.hours().phase(stamp,j.zoneId());
             if(action==PAUSE){
                 if(j.manualSince!=0)return false;
                 j.setManual(true,stamp,false);

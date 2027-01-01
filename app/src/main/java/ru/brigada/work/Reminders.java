@@ -47,7 +47,7 @@ public class Reminders extends BroadcastReceiver {
         long t=Roster.get(c).next(System.currentTimeMillis(),i,lead,ZoneId.systemDefault());
         Intent it=new Intent(c,Reminders.class).setAction(FIRE).putExtra("event",i).putExtra("lead",lead).putExtra("when",t);
         PendingIntent pi=PendingIntent.getBroadcast(c,i*10+lead,it,FLAGS);
-        if(!enabled(c)||!allowed(c)){am.cancel(pi);return;}
+        if((i>0&&i<7&&(Shift.events[i]<=Hours.local.start||Shift.events[i]>=Hours.local.end))||!enabled(c)||!allowed(c)){am.cancel(pi);return;}
         if(precise(c))try{
             if(lead==1)am.setAlarmClock(new AlarmManager.AlarmClockInfo(t,show(c)),pi);
             else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,t,pi);
@@ -64,7 +64,7 @@ public class Reminders extends BroadcastReceiver {
         if(!Roster.working(c)){Roster.schedule(c);return;}
         arm(c,i,lead);
         if(!Roster.working(c)||!enabled(c)||!allowed(c)||now<due||now-due>=60000L)return;
-        int minute=Shift.events[i];
+        int minute=Hours.local.event(i);
         String time=String.format(Locale.ROOT,"%02d:%02d",minute/60,minute%60);
         Notification n=new Notification.Builder(c,lead==1?BELL:QUIET)
             .setSmallIcon(c.getApplicationInfo().icon).setContentTitle(Lang.t(Shift.names[i])+Lang.t(" в ")+time)

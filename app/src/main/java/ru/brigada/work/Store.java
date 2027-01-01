@@ -88,14 +88,20 @@ final class Store {
     }
     static synchronized void rotation(Rotation r)throws IOException{
         Book b=snapshot();Person p=b.get(id);long now=System.currentTimeMillis();
+        long idle=pref.getLong("idleJob",0);
+        boolean closeIdle=idle>0&&(r.hours.start!=Hours.local.start||r.hours.end!=Hours.local.end)
+            &&IdleRules.close(p,idle,now);
         for(int i=0;i<p.jobs.size();i++){
+            if(p.jobs.get(i).end!=0)continue;
             Job j=book.get(id).jobs.get(i);int n=p.jobs.size()-i;
             if(j.end!=0)continue;
             if(!j.crew.isEmpty()||Shared.hasTimer(b,id,n))Shared.control(b,id,id,n,j.begin,Shared.ROSTER,now,r);
             else p.jobs.get(i).setRotation(r,now);
         }
         p.rev++;p.at=now;save(b);
-        pref.edit().putBoolean("rotation17",true).putLong("anchor",r.anchor).putInt("onDays",r.work).putInt("offDays",r.rest).apply();
+        if(closeIdle)pref.edit().remove("idleJob").apply();
+        Hours.local=r.hours;
+        pref.edit().putInt("dayStart",r.hours.start).putInt("dayEnd",r.hours.end).putBoolean("rotation17",true).putLong("anchor",r.anchor).putInt("onDays",r.work).putInt("offDays",r.rest).apply();
     }
     static void requireWork()throws IOException{check(Roster.read(pref).working(java.time.LocalDate.now()));}
     static synchronized void startIdle(String title,long now)throws IOException{
