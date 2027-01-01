@@ -53,3 +53,9 @@ For imported profiles, select **Connect crew member** on the administrator’s p
 - Rotation, Shift and Timeline calculate schedules, breaks and durations.
 - Radio, Join and Transfer handle device pairing and exchange.
 - DriveSync, GoogleDisk and CloudData handle Drive access and copy validation.
+
+## Past jobs
+
+Open **＋ Job**, enter a title and select **Add a past job**. Set the start and end dates and times. For an overnight job select the following day as the end date. The full interval counts by default. Select **Deduct coffee and lunch breaks** to exclude scheduled breaks. Check the duration and participants, then tap **Save**.
+
+The entry is saved as finished. Active timers keep running. You can add past jobs manually during time off without starting background sync.
