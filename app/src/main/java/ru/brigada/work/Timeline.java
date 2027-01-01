@@ -5,7 +5,7 @@ import static ru.brigada.work.Wire.*;
 
 final class Timeline {
     static final int WORK=0,PAUSE=1,COFFEE=2,LUNCH=3,UNKNOWN=4,EXTRA=5;
-    static final String[] names={"Работа","Ручная пауза","Кофе","Обед","Нет детализации","Работа в кофе-тайм"};
+    static final String[] names={"Работа","Ручная пауза","Кофе","Обед","Нет детализации","Работа в перерыв"};
     static final class Span {
         final long start;long end;final int kind;
         Span(long from,long to,int k){start=from;end=to;kind=k;}
@@ -38,6 +38,11 @@ final class Timeline {
         for(Job j:person.jobs){
             ZoneId z=j.zoneId();
             long midnight=Shift.at(day,0,z),limit=Math.min(Shift.at(day.plusDays(1),0,z),j.end==0?now:j.end);
+            if(PastJob.isPast(j)){
+                long from=Math.max(j.begin,midnight);
+                if(from<limit)PastJob.draw(this,j,from,limit,z,work,nightWork);
+                continue;
+            }
             if(j.begin<limit&&limit>midnight){
                 Row night=new Row(j);
                 for(int i=0;i<j.marks.size();i++){

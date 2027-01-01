@@ -142,7 +142,7 @@ public class Main extends Screen {
         option(panel,ScheduleDialog.label(),ScheduleDialog.summary(),()->{a.dismiss();ScheduleDialog.show(this);});
         option(panel,Lang.t("Смена и напоминания"),alerts.getText().toString().replace("  ›",""),()->{a.dismiss();alertSettings();});
         option(panel,Lang.t("Счётчик на значке"),Lang.t("Только работы с запущенным таймером"),()->{a.dismiss();badgeOptions();});
-        option(panel,Lang.t("Обновление по Bluetooth"),Lang.t("Тригада 0.32 · передача APK"),()->{a.dismiss();updateOptions();});
+        option(panel,Lang.t("Обновление по Bluetooth"),Lang.t("Тригада 0.33 · передача APK"),()->{a.dismiss();updateOptions();});
         option(panel,Lang.t("Разрешения"),Setup.summary(this),()->{a.dismiss();startActivity(new Intent(this,Setup.class));});
         option(panel,Lang.t("Работа в фоне"),!Roster.working(this)?Lang.t("Отключена на межвахте"):Duty.instance==null?Lang.t("Проверить службу"):Lang.t("Служба запущена"),()->{a.dismiss();backgroundInfo();});
         option(panel,"Bluetooth",Exchange.hours(this),()->{a.dismiss();radioSettings();});
@@ -230,7 +230,7 @@ public class Main extends Screen {
         boolean owner=Store.me.pub.equals(Store.rootText)&&Store.pref.contains("admin");
         boolean pending=Updates.ready(this).isFile();
         String hint=owner?Lang.t("Сотрудники с приложением «Тригада Выезд» от версии 0.28 автоматически получат более новую версию с этого телефона при обмене. Для первой установки отправьте APK через меню «Поделиться»."):Lang.t("При встрече с администратором новая версия скачивается автоматически. Установку подтверждаете вы.");
-        AlertDialog.Builder d=new AlertDialog.Builder(this).setTitle(Lang.t("Тригада 0.32"))
+        AlertDialog.Builder d=new AlertDialog.Builder(this).setTitle(Lang.t("Тригада 0.33"))
             .setMessage(hint+"\n\n"+(pending?Lang.t("Обновление готово к установке"):Updates.state))
             .setNegativeButton(Lang.t("Закрыть"),null);
         if(pending)d.setPositiveButton(Lang.t("Установить"),(x,i)->startActivity(new Intent(this,Install.class)));
@@ -291,7 +291,7 @@ public class Main extends Screen {
         lp.setMargins(dp(6),0,dp(6),0);row.addView(b,lp);return b;
     }
     void dictate(){
-        if(!Roster.working(this)||locked)return;
+        if(locked)return;
         Intent speech=new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,Lang.english?"en-US":"ru-RU")
@@ -313,7 +313,7 @@ public class Main extends Screen {
     protected void onPostResume(){
         super.onPostResume();
         String value=voiceDraft;voiceDraft=null;
-        if(value==null||!ready||locked||isFinishing()||!Roster.working(this))return;
+        if(value==null||!ready||locked||isFinishing())return;
         if(value.isEmpty()){toast(Lang.t("Не удалось разобрать название. Попробуйте ещё раз."));return;}
         if(addDialog==null||!addDialog.isShowing())add();
         job.setText(value);job.setSelection(job.length());
@@ -374,7 +374,7 @@ public class Main extends Screen {
         });
     }
     void add(){
-        if(!Roster.working(this)){rotationSettings();return;}
+        boolean onlyPast=!Roster.working(this);
         LinearLayout l=box(null,false,18);
         CheckBox trip=new CheckBox(this);
         trip.setText(Lang.t(Trip.LABEL));trip.setTextColor(tripColor());trip.setMinHeight(dp(46));
@@ -390,19 +390,34 @@ public class Main extends Screen {
             job.setHint(on?Lang.t("Комментарий (необязательно)"):Lang.t("Ремонт насоса ГРП"));
             if(on)number.requestFocus();else job.requestFocus();
         });
+        PastForm past=new PastForm(this,l,onlyPast);
+        LinearLayout live=box(l,false,0);
         int phase=Shift.now();boolean auto=phase%2==0&&!Shift.coffee(phase);
         CheckBox night=new CheckBox(this);
         if(Shift.night(phase)){
-            night.setText(Lang.t("Работать ночью"));night.setTextColor(ink);l.addView(night);
-            text(l,(Lang.english?"Otherwise the next shift starts at ":"Без галочки таймер стартует в следующую смену в ")+Hours.fmt(Hours.local.start),14,gray,false);
-        }else if(auto)text(l,Lang.t("Таймер запустится в рабочее время."),14,gray,false);
+            night.setText(Lang.t("Работать ночью"));night.setTextColor(ink);live.addView(night);
+            text(live,(Lang.english?"Otherwise the next shift starts at ":"Без галочки таймер стартует в следующую смену в ")+Hours.fmt(Hours.local.start),14,gray,false);
+        }else if(auto)text(live,Lang.t("Таймер запустится в рабочее время."),14,gray,false);
         Map<String,String> chosen=new LinkedHashMap<>();
         participants(l,chosen,Store.book.get(Store.id));
         addDialog=new AlertDialog.Builder(this).setTitle(Lang.t("Новая работа")).setView(form(l))
             .setNegativeButton(Lang.t("Отмена"),null).setPositiveButton(auto?Lang.t("Добавить"):Lang.t("Начать"),null).create();
         addDialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
-        addDialog.show();job.requestFocus();addDialog.getButton(-1).setOnClickListener(v->task(night.isChecked(),chosen,trip.isChecked()?number:null));
-        night.setOnCheckedChangeListener((v,on)->addDialog.getButton(-1).setText(on?Lang.t("Начать"):Lang.t("Добавить")));
+        addDialog.show();job.requestFocus();
+        Runnable mode=()->{
+            boolean manual=past.manual.isChecked();
+            live.setVisibility(manual?View.GONE:View.VISIBLE);
+            past.panel.setVisibility(manual?View.VISIBLE:View.GONE);
+            addDialog.getButton(-1).setText(manual?Lang.t("Сохранить"):auto&&!night.isChecked()?Lang.t("Добавить"):Lang.t("Начать"));
+            if(manual)past.update();
+        };
+        past.manual.setOnCheckedChangeListener((v,on)->{
+            if(on)getSystemService(android.view.inputmethod.InputMethodManager.class).hideSoftInputFromWindow(job.getWindowToken(),0);
+            mode.run();
+        });
+        night.setOnCheckedChangeListener((v,on)->mode.run());
+        mode.run();
+        addDialog.getButton(-1).setOnClickListener(v->task(night.isChecked(),chosen,trip.isChecked()?number:null,past));
     }
     void alertSettings(){
         boolean on=Reminders.enabled(this);
@@ -542,7 +557,7 @@ public class Main extends Screen {
         });
         dialog.setOnDismissListener(d->blink.cancel());dialog.show();blink.start();
     }
-    void task(boolean night,Map<String,String> chosen,EditText number){
+    void task(boolean night,Map<String,String> chosen,EditText number,PastForm past){
         if(Store.group.isEmpty()){profile();return;}
         String details=job.getText().toString().trim();
         if(number!=null&&!Trip.valid(val(number))){
@@ -551,6 +566,17 @@ public class Main extends Screen {
         String title=number==null?details:Trip.title(val(number),details);
         if(title.length()>160){job.setError(Lang.t("Сократите комментарий на ")+(title.length()-160)+Lang.t(" симв."));return;}
         if(title.isEmpty()){job.setError(Lang.t("Укажите работу"));return;}
+        if(past.manual.isChecked()){
+            String error=past.update();
+            if(error!=null){toast(error);return;}
+            try{
+                long total=Store.pastJob(title,past.at(0),past.at(1),past.subtract.isChecked(),past.zone,chosen);
+                addDialog.dismiss();selected=Store.id;limit=30;refresh();
+                toast(Lang.t("Сохранено")+" · "+Timeline.time(total));
+                head.post(()->head.requestRectangleOnScreen(new android.graphics.Rect(0,0,head.getWidth(),dp(230))));
+            }catch(Exception e){toast(Lang.t("Не удалось сохранить работу"));}
+            return;
+        }
         long end=Shift.coffeeEnd(System.currentTimeMillis(),java.time.ZoneId.systemDefault());
         if(end>0)coffee(end,()->begin(title,true,false,chosen),()->{
             try{
@@ -678,7 +704,7 @@ public class Main extends Screen {
             boolean working=Roster.working(this);
             if(!working)state.setText(Lang.t("Межвахта"));
             shift.setText((working?(active>0&&Shift.night(Shift.now())?Lang.t("Ночная работа"):Hours.local.status())+"  ·  ":"")+Roster.info(this)+"  ›");
-            action.setVisibility(working?View.VISIBLE:View.GONE);
+            action.setVisibility(View.VISIBLE);
             microphone.setVisibility(action.getVisibility());
             state.setTextColor(count==0?green:orange);
             ongoing.removeAllViews();

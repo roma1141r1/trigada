@@ -131,6 +131,12 @@ final class Store {
         b.get(id).planCoffee(title,System.currentTimeMillis(),start,java.time.ZoneId.systemDefault(),Roster.read(pref),selected);
         save(b);
     }
+    static synchronized long pastJob(String title,long start,long end,boolean subtract,java.time.ZoneId zone,Map<String,String> selected)throws IOException{
+        Book b=snapshot();
+        Job j=PastJob.add(b.get(id),title,start,end,System.currentTimeMillis(),subtract,zone,Roster.read(pref),selected);
+        save(b);
+        return j.carried;
+    }
     static synchronized void startJob(String title,boolean coffee,boolean night,Map<String,String> selected)throws IOException{
         Book b=snapshot();Person p=b.get(id);
         long now=System.currentTimeMillis();

@@ -116,7 +116,7 @@ final class DayChart {
             if(!id.equals(Store.id)||!today){
                 h=r.job.hours();
                 long limit=Shift.at(day.plusDays(1),0,zone);
-                for(Mark m:r.job.marks)if(m.at<limit)h=Hours.of(m.cycle);
+                for(Mark m:r.job.marks)if(m.at<limit&&m.cycle!=null)h=Hours.of(m.cycle);
             }
         }
         DayLine model=new DayLine(chart,h,zone);
