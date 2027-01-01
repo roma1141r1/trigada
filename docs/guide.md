@@ -19,6 +19,10 @@ Use **+ Job** or dictate a title. The creator is selected by default. Add partic
 All members can see the crew log. Updates can travel through other phones. If sync stops, check permissions, Bluetooth, the rotation schedule and Android background restrictions.
 
 ## Daily schedule
+ 
+Use **Settings → Workday and briefing** to set local shift hours. Tap the briefing time to enable automatic starts. Choose a working minute outside breaks. Finish the briefing manually. Both phones need version 0.32 to exchange custom schedules.
+
+Tap a segment on the timeline or a row to see details. Overlapping jobs count once. The table shows default hours.
 
 | Local time | Event |
 | --- | --- |
