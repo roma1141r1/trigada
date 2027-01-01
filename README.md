@@ -2,7 +2,7 @@
 
 # Trigada · Тригада
 
-**Crew work log for Android 12+ · 0.31 · Java · MIT**
+**Crew work log for Android 12+ · 0.32 · Java · MIT**
 
 [Website](https://roma1141r1.github.io/trigada/index-en.html) · [User guide](docs/guide.md) · [Privacy](https://roma1141r1.github.io/trigada/privacy-en.html) · [Terms](https://roma1141r1.github.io/trigada/terms-en.html)
 
@@ -38,7 +38,7 @@ Bluetooth works independently of Drive. For cloud sync, enable Google Drive API 
 bash test.sh
 ~~~
 
-On Linux or WSL, install JDK 17, Bash, curl and sha256sum. The script verifies the JSON library checksum and runs 23 JVM test programs with assertions enabled. The transfer test uses the debug APK if present or generates a temporary fixture. Pass an APK path as the first argument to test another build.
+On Linux or WSL, install JDK 17, Bash, curl and sha256sum. The script verifies the JSON library checksum and runs 24 JVM test programs with assertions enabled. The transfer test uses the debug APK if present or generates a temporary fixture. Pass an APK path as the first argument to test another build.
 
 Tests cover language switching, timers, schedules, sync, migration, signatures and cloud data. Local sockets simulate device links and Drive responses are mocked. See the [two-phone checks](docs/guide.md).
 
